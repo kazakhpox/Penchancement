@@ -68,6 +68,7 @@ public final class ShotDriver {
     private double prevY = Double.NaN;
     private boolean tracking;
     private float healthMark;
+    private float damageMark;
     private ItemStack legsStack = ItemStack.EMPTY;
 
     private record Step(String name, BooleanSupplier until, Runnable action) {
@@ -304,6 +305,156 @@ public final class ShotDriver {
             check("and holds its breath longer", breath >= 2.0, "oxygen bonus " + fmt(breath));
         }));
 
+        // ---- batch 2: helmets, weapons, tools ----
+        then("perception on", 30, () -> equip(EquipmentSlot.HEAD, Items.DIAMOND_HELMET, ModEnchantments.PERCEPTION, 1, 40.5, GROUND, 70.5));
+        then("check perception", 1, () -> server(player -> check("Perception gives night vision", player.hasEffect(MobEffects.NIGHT_VISION), "")));
+        then("perception 2", 20, () -> {
+            equip(EquipmentSlot.HEAD, Items.DIAMOND_HELMET, ModEnchantments.PERCEPTION, 2, 40.5, GROUND, 70.5);
+            server(player -> {
+                Pig pig = EntityType.PIG.create(player.serverLevel());
+                pig.moveTo(40.5, GROUND, 76.5, 0, 0);
+                pig.setNoAi(true);
+                player.serverLevel().addFreshEntity(pig);
+            });
+        });
+        then("check perception 2", 1, () -> {
+            var pigs = mc().level.getEntitiesOfClass(Pig.class, mc().player.getBoundingBox().inflate(10));
+            check("Perception II shows creatures through walls", !pigs.isEmpty() && mc().shouldEntityAppearGlowing(pigs.get(0)), pigs.size() + " pigs near");
+            server(player -> player.serverLevel().getEntitiesOfClass(Pig.class, player.getBoundingBox().inflate(10)).forEach(pig -> pig.discard()));
+        });
+        then("veil", 10, () -> equip(EquipmentSlot.HEAD, Items.DIAMOND_HELMET, ModEnchantments.VEIL, 2, 40.5, GROUND, 70.5));
+        then("check veil", 1, () -> server(player -> {
+            var zombie = EntityType.ZOMBIE.create(player.serverLevel());
+            zombie.moveTo(40.5, GROUND, 74.5, 0, 0);
+            double veiled = player.getVisibilityPercent(zombie);
+            player.setItemSlot(EquipmentSlot.HEAD, ItemStack.EMPTY);
+            double plain = player.getVisibilityPercent(zombie);
+            check("Veil II hides you from monsters", veiled < plain * 0.5, "seen " + fmt(veiled) + " against " + fmt(plain));
+        }));
+        then("assimilation", 70, () -> {
+            equip(EquipmentSlot.HEAD, Items.DIAMOND_HELMET, ModEnchantments.ASSIMILATION, 1, 40.5, GROUND, 70.5);
+            server(player -> {
+                player.getFoodData().setFoodLevel(8);
+                player.getInventory().setItem(3, new ItemStack(Items.BREAD, 4));
+                player.getInventory().setItem(4, new ItemStack(Items.ROTTEN_FLESH, 4));
+            });
+        });
+        then("check assimilation", 1, () -> server(player -> {
+            check("Assimilation ate when hungry", player.getFoodData().getFoodLevel() >= 18, "food " + player.getFoodData().getFoodLevel()
+                    + ", bread left " + player.getInventory().getItem(3).getCount() + ", rotten flesh left " + player.getInventory().getItem(4).getCount());
+            check("but not the rotten flesh", player.getInventory().getItem(4).getCount() == 4, "");
+            player.getInventory().clearContent();
+            equip(EquipmentSlot.HEAD, Items.AIR, null, 0, 40.5, GROUND, 70.5);
+        }));
+        then("golem", 30, () -> server(player -> {
+            var golem = EntityType.IRON_GOLEM.create(player.serverLevel());
+            golem.moveTo(40.5, GROUND, 82.5, 0, 0);
+            golem.setNoAi(true);
+            player.serverLevel().addFreshEntity(golem);
+            hold(player, Items.DIAMOND_SWORD, ModEnchantments.BERSERK, 3);
+            player.teleportTo(player.serverLevel(), 40.5, GROUND, 81.0, 0.0F, 0.0F);
+        }));
+        then("berserk full", 30, () -> server(player -> damageMark = strike(player)));
+        then("berserk hurt", 30, () -> server(player -> {
+            player.setHealth(2.0F);
+            float hurt = strike(player);
+            check("Berserk III hits harder when hurt", hurt > damageMark + 4.0F, "full health " + fmt(damageMark) + ", at 2 health " + fmt(hurt));
+            player.setHealth(player.getMaxHealth());
+        }));
+        then("frostbite", 30, () -> server(player -> {
+            hold(player, Items.DIAMOND_SWORD, ModEnchantments.FROSTBITE, 2);
+            strike(player);
+            var golem = golem(player);
+            check("Frostbite freezes", golem != null && golem.getTicksFrozen() > 100, "frozen " + (golem == null ? "-" : golem.getTicksFrozen()) + " ticks");
+        }));
+        then("apex hold", 30, () -> server(player -> {
+            hold(player, Items.DIAMOND_HOE, ModEnchantments.APEX, 2);
+            player.teleportTo(player.serverLevel(), 40.5, GROUND, 81.5, 0.0F, 0.0F);
+        }));
+        then("apex near", 30, () -> server(player -> damageMark = strike(player)));
+        then("apex far", 30, () -> server(player -> {
+            player.teleportTo(player.serverLevel(), 40.5, GROUND, 79.0, 0.0F, 0.0F);
+            float far = strike(player);
+            check("Apex hits critically from arm's length", far > damageMark * 1.4F, "near " + fmt(damageMark) + ", far " + fmt(far));
+            var golem = golem(player);
+            if (golem != null) {
+                golem.discard();
+            }
+        }));
+        then("beheading", 10, () -> server(player -> {
+            ServerLevel level = player.serverLevel();
+            level.getServer().setDifficulty(Difficulty.NORMAL, true);
+            hold(player, Items.DIAMOND_AXE, ModEnchantments.BEHEADING, 3);
+            for (int i = 0; i < 60; i++) {
+                var zombie = EntityType.ZOMBIE.create(level);
+                zombie.moveTo(44.5, GROUND, 82.5, 0, 0);
+                zombie.setNoAi(true);
+                level.addFreshEntity(zombie);
+                zombie.hurt(player.damageSources().playerAttack(player), 1000.0F);
+            }
+            level.getServer().setDifficulty(Difficulty.PEACEFUL, true);
+        }));
+        then("check beheading", 1, () -> server(player -> {
+            var items = player.serverLevel().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, player.getBoundingBox().inflate(12));
+            long heads = items.stream().filter(item -> item.getItem().is(Items.ZOMBIE_HEAD)).count();
+            check("Beheading III drops heads now and then", heads >= 1 && heads <= 20, heads + " heads from 60 zombies");
+            items.forEach(item -> item.discard());
+        }));
+        then("burrowing", 10, () -> server(player -> {
+            ServerLevel level = player.serverLevel();
+            for (int x = -1; x <= 1; x++) {
+                for (int y = 0; y <= 2; y++) {
+                    level.setBlockAndUpdate(new BlockPos(50 + x, GROUND + y, 90), Blocks.STONE.defaultBlockState());
+                }
+            }
+            hold(player, Items.DIAMOND_PICKAXE, ModEnchantments.BURROWING, 1);
+            player.teleportTo(level, 50.5, GROUND, 88.2, 0.0F, 5.0F);
+        }));
+        then("check burrowing", 1, () -> server(player -> {
+            player.gameMode.destroyBlock(new BlockPos(50, GROUND + 1, 90));
+            int left = 0;
+            for (int x = -1; x <= 1; x++) {
+                for (int y = 0; y <= 2; y++) {
+                    left += player.serverLevel().getBlockState(new BlockPos(50 + x, GROUND + y, 90)).isAir() ? 0 : 1;
+                }
+            }
+            check("Burrowing mines three by three", left == 0, left + " of 9 stone left");
+        }));
+        then("extracting", 5, () -> server(player -> {
+            ServerLevel level = player.serverLevel();
+            for (BlockPos pos : new BlockPos[]{new BlockPos(60, GROUND, 95), new BlockPos(61, GROUND, 95), new BlockPos(61, GROUND + 1, 95),
+                    new BlockPos(62, GROUND + 2, 96), new BlockPos(60, GROUND, 96), new BlockPos(59, GROUND + 1, 94)}) {
+                level.setBlockAndUpdate(pos, Blocks.IRON_ORE.defaultBlockState());
+            }
+            level.setBlockAndUpdate(new BlockPos(59, GROUND, 95), Blocks.STONE.defaultBlockState());
+            hold(player, Items.DIAMOND_PICKAXE, ModEnchantments.EXTRACTING, 3);
+            player.teleportTo(level, 60.5, GROUND, 92.5, 0.0F, 30.0F);
+            player.gameMode.destroyBlock(new BlockPos(60, GROUND, 95));
+            int left = 0;
+            for (BlockPos pos : BlockPos.betweenClosed(57, GROUND, 92, 64, GROUND + 4, 98)) {
+                left += level.getBlockState(pos).is(Blocks.IRON_ORE) ? 1 : 0;
+            }
+            check("Extracting mines the whole vein", left == 0, left + " iron ore left");
+            check("and nothing else", level.getBlockState(new BlockPos(59, GROUND, 95)).is(Blocks.STONE), "");
+        }));
+        then("lumberjack", 5, () -> server(player -> {
+            ServerLevel level = player.serverLevel();
+            for (int y = 0; y < 7; y++) {
+                level.setBlockAndUpdate(new BlockPos(70, GROUND + y, 95), Blocks.OAK_LOG.defaultBlockState());
+            }
+            level.setBlockAndUpdate(new BlockPos(71, GROUND + 4, 95), Blocks.OAK_LOG.defaultBlockState());
+            level.setBlockAndUpdate(new BlockPos(72, GROUND + 5, 96), Blocks.OAK_LOG.defaultBlockState());
+            hold(player, Items.DIAMOND_AXE, ModEnchantments.LUMBERJACK, 2);
+            player.teleportTo(level, 70.5, GROUND, 92.5, 0.0F, 0.0F);
+            player.gameMode.destroyBlock(new BlockPos(70, GROUND, 95));
+            int left = 0;
+            for (BlockPos pos : BlockPos.betweenClosed(68, GROUND, 93, 74, GROUND + 8, 98)) {
+                left += level.getBlockState(pos).is(Blocks.OAK_LOG) ? 1 : 0;
+            }
+            check("Lumberjack fells the whole tree", left == 0, left + " logs left");
+            check("and the axe wore for each log", player.getMainHandItem().getDamageValue() >= 9, "damage " + player.getMainHandItem().getDamageValue());
+        }));
+
         then("done", 20, () -> {
             System.out.println("[check] " + (failures == 0 ? "ALL PASSED" : failures + " FAILED"));
             mc().stop();
@@ -336,7 +487,7 @@ public final class ShotDriver {
         server(player -> {
             var enchantments = player.registryAccess().registryOrThrow(Registries.ENCHANTMENT);
             long ours = enchantments.keySet().stream().filter(id -> id.getNamespace().equals("penchancement")).count();
-            check("all 8 enchantments loaded", ours == 8, ours + " loaded");
+            check("all 18 enchantments loaded", ours == 18, ours + " loaded");
             var definitions = player.registryAccess().registry(ResourceKey.createRegistryKey(ResourceLocation.fromNamespaceAndPath("penchant", "definition")));
             var dash = ModEnchantments.DASH.holder(player);
             var slide = ModEnchantments.SLIDE.holder(player);
@@ -371,6 +522,30 @@ public final class ShotDriver {
             player.removeAllEffects();
             player.teleportTo(player.serverLevel(), x, y, z, 0.0F, 0.0F);
         });
+    }
+
+    private static void hold(ServerPlayer player, Item item, ModEnchantments enchantment, int level) {
+        ItemStack stack = new ItemStack(item);
+        stack.enchant(enchantment.holder(player), level);
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, stack);
+    }
+
+    private static net.minecraft.world.entity.animal.IronGolem golem(ServerPlayer player) {
+        var golems = player.serverLevel().getEntitiesOfClass(net.minecraft.world.entity.animal.IronGolem.class, player.getBoundingBox().inflate(10));
+        return golems.isEmpty() ? null : golems.get(0);
+    }
+
+    /** A full-strength melee hit on the golem; returns the damage it took. */
+    private static float strike(ServerPlayer player) {
+        var golem = golem(player);
+        if (golem == null) {
+            return -1;
+        }
+        golem.setHealth(golem.getMaxHealth());
+        golem.invulnerableTime = 0;
+        float before = golem.getHealth();
+        player.attack(golem);
+        return before - golem.getHealth();
     }
 
     private static boolean legsProgress(ServerPlayer player) {

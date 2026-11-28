@@ -10,7 +10,8 @@ import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 
 /**
- * The mod's enchantments. They are data ({@code data/penchancement/enchantment/}); their effects are code, read here by level.
+ * The mod's enchantments. They are data ({@code data/penchancement/enchantment/}); their effects are code, read here by level:
+ * movement in {@code ability}, helmets, weapons and tools in {@code effect}.
  */
 public enum ModEnchantments {
     STRAFE(EquipmentSlot.CHEST),
@@ -20,7 +21,17 @@ public enum ModEnchantments {
     GALE(EquipmentSlot.LEGS),
     BOUNCY(EquipmentSlot.FEET),
     BUOY(EquipmentSlot.FEET),
-    STICKY(EquipmentSlot.FEET);
+    STICKY(EquipmentSlot.FEET),
+    PERCEPTION(EquipmentSlot.HEAD),
+    VEIL(EquipmentSlot.HEAD),
+    ASSIMILATION(EquipmentSlot.HEAD),
+    BERSERK(EquipmentSlot.MAINHAND),
+    FROSTBITE(EquipmentSlot.MAINHAND),
+    BEHEADING(EquipmentSlot.MAINHAND),
+    LUMBERJACK(EquipmentSlot.MAINHAND),
+    BURROWING(EquipmentSlot.MAINHAND),
+    EXTRACTING(EquipmentSlot.MAINHAND),
+    APEX(EquipmentSlot.MAINHAND);
 
     public final EquipmentSlot slot;
     public final ResourceKey<Enchantment> key;

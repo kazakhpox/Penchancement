@@ -1,12 +1,22 @@
 {
   "values": [
     "penchancement:amphibious",
+    "penchancement:apex",
+    "penchancement:assimilation",
+    "penchancement:beheading",
+    "penchancement:berserk",
     "penchancement:bouncy",
     "penchancement:buoy",
+    "penchancement:burrowing",
     "penchancement:dash",
+    "penchancement:extracting",
+    "penchancement:frostbite",
     "penchancement:gale",
+    "penchancement:lumberjack",
+    "penchancement:perception",
     "penchancement:slide",
     "penchancement:sticky",
-    "penchancement:strafe"
+    "penchancement:strafe",
+    "penchancement:veil"
   ]
 }

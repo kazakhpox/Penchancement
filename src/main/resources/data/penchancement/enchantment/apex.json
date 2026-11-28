@@ -1,0 +1,45 @@
+{
+  "description": {
+    "translate": "enchantment.penchancement.apex"
+  },
+  "supported_items": "#minecraft:hoes",
+  "weight": 2,
+  "max_level": 2,
+  "min_cost": {
+    "base": 15,
+    "per_level_above_first": 10
+  },
+  "max_cost": {
+    "base": 65,
+    "per_level_above_first": 10
+  },
+  "anvil_cost": 4,
+  "slots": [
+    "mainhand"
+  ],
+  "exclusive_set": "#penchancement:unique",
+  "effects": {
+    "minecraft:attributes": [
+      {
+        "id": "penchancement:enchantment.apex.damage",
+        "attribute": "minecraft:generic.attack_damage",
+        "amount": {
+          "type": "minecraft:linear",
+          "base": 1.0,
+          "per_level_above_first": 1.0
+        },
+        "operation": "add_value"
+      },
+      {
+        "id": "penchancement:enchantment.apex.reach",
+        "attribute": "minecraft:player.entity_interaction_range",
+        "amount": {
+          "type": "minecraft:linear",
+          "base": 0.5,
+          "per_level_above_first": 0.5
+        },
+        "operation": "add_value"
+      }
+    ]
+  }
+}

@@ -10,8 +10,9 @@ import net.penchancement.ability.ServerAbilities;
 
 /**
  * Penchancement: new enchantments for Penchant (WoXayZ's NeoForge port), Penchant's leveling and enchanting table being the
- * system they live in. The first are for getting about: Strafe and Amphibious on chestplates, Dash, Slide and Gale on leggings,
- * Bouncy, Buoy and Sticky on boots ({@link ModEnchantments}). Each use of one counts towards its next level.
+ * system they live in ({@link ModEnchantments}): for getting about (Strafe, Amphibious, Dash, Slide, Gale, Bouncy, Buoy, Sticky),
+ * helmets (Perception, Veil, Assimilation), weapons (Berserk, Frostbite, Beheading, Apex) and tools (Burrowing, Extracting,
+ * Lumberjack). Each use of one counts towards its next level.
  */
 @Mod(Penchancement.MOD_ID)
 public final class Penchancement {
@@ -21,6 +22,9 @@ public final class Penchancement {
         modBus.addListener(RegisterPayloadHandlersEvent.class, event -> event.registrar("1")
                 .playToServer(AbilityPayload.TYPE, AbilityPayload.CODEC, ServerAbilities::handle));
         ServerAbilities.register(NeoForge.EVENT_BUS);
+        net.penchancement.effect.HelmetEffects.register(NeoForge.EVENT_BUS);
+        net.penchancement.effect.WeaponEffects.register(NeoForge.EVENT_BUS);
+        net.penchancement.effect.ToolEffects.register(NeoForge.EVENT_BUS);
     }
 
     public static ResourceLocation id(String path) {
