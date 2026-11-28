@@ -64,10 +64,13 @@ public final class ServerAbilities {
             case SURFACE -> state.lastSurface = player.level().getGameTime();
             case E_FLOAT -> net.penchancement.effect.ArmorEffects.drainMeter(player, 20);
             case DELAY_LAUNCH -> net.penchancement.effect.BowEffects.launchAll(player);
+            case METEOR_LAUNCH -> net.penchancement.effect.MaceEffects.meteorLaunch(player);
+            case THUNDER_LAUNCH -> net.penchancement.effect.MaceEffects.thunder(player, false);
+            case THUNDER_DASH -> net.penchancement.effect.MaceEffects.thunder(player, true);
             default -> {
             }
         }
-        if (ability != Ability.SLAM && ability != Ability.SURFACE && ability != Ability.DELAY_LAUNCH) {
+        if (ability != Ability.SLAM && ability != Ability.SURFACE && ability != Ability.DELAY_LAUNCH && ability != Ability.THUNDER_DASH) {
             player.resetFallDistance();
         }
         progress(player, state, ability);

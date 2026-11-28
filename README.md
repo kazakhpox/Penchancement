@@ -52,6 +52,18 @@ The enchantments behave as closely as they can to [Enchancement](https://modrint
 | Scatter | Crossbow | I–II | Also loads amethyst shards. A shard bursts into a spray of 7 (9 at level II) that hit for 2.5 each. |
 | Torch | Crossbow | I–II | Loads torches only, and charges much faster. A torch sets what it hits alight for 3 seconds per level. If you sneak as you shoot, it's placed where it lands. |
 
+### Tridents, maces, shovels and fishing rods
+
+| Enchantment | Item | Levels | What it does |
+|---|---|---|---|
+| Leech | Trident | I–II | Melee hits heal you 20% of their damage per level. A thrown trident sticks in what it hits for 3 seconds, draining 1.5 health (2 at level II) twice a second and giving it to you. |
+| Warp | Trident | I | A thrown trident that hits a block takes you where it landed. |
+| Meteor | Mace | I–II | A smash attack sets its target and everything within 3 blocks alight for 3 seconds per level and slams them down. Hold use for a second to launch straight up, burning and hurting what stands around you; come down for a smash. |
+| Thunderstruck | Mace | I–II | A hit arcs to up to 2 creatures near the target (3 at level II) for 3 damage (4). Hold use for a second to launch forward and hang in the air for a few seconds; punch while hanging to dash down where you look, for a smash. |
+| Scooping | Shovel | I–III | +1 damage per level and counts as Looting of its level. Use the shovel on a creature standing on soft ground (dirt, sand, gravel, snow…) to bury it up to its middle for 3 seconds per level: it can't move, and its fall or suffocation doesn't hurt it. |
+| Disarm | Fishing rod | I–II | Reeling in a hooked creature pulls the item out of its hand and flings it to you. A hooked player keeps the item, but can't use it for 5 seconds per level. |
+| Grapple | Fishing rod | I–II | The bobber latches onto the block it hits; reeling in pulls you to it, and you take no fall damage after. A hooked creature is reeled in harder. |
+
 Extra blocks broken by Lumberjack and Burrowing are broken as if the player broke each one: they give drops and experience, wear the tool, and let other mods have their say.
 
 An item takes only one of this mod's enchantments: they are all in one exclusive set, `#penchancement:unique`, and so will be the ones still to come. They combine freely with vanilla enchantments, except the ones they replace.
@@ -82,7 +94,7 @@ The Leggings ability default is the sprint key on purpose: with Slide, holding i
 - Movement enchantments level up by use: each level takes about 20–40 uses of the ability, scaled by the item's durability as Penchant scales its own enchantments. Uses held over time, such as gliding, sliding, wall sliding or walking on water, count once every half second.
 - Weapons and tools level up as they wear, the same way Penchant levels its own enchantments.
 - Helmet enchantments level up in their own ways. Assimilation counts once per meal. Perception and Veil count once every half minute that a monster is within 16 blocks.
-- The enchantments are tagged `#penchant:uncommon`; Gale, Frostbite, Burrowing, Extracting, Wardenspine, Phasing and Brimstone are `#penchant:rare`. They can appear as enchanted books in loot and in trades.
+- The enchantments are tagged `#penchant:uncommon`; Gale, Frostbite, Burrowing, Extracting, Wardenspine, Phasing, Brimstone, Warp, Meteor and Thunderstruck are `#penchant:rare`. They can appear as enchanted books in loot and in trades.
 
 ## Requirements
 

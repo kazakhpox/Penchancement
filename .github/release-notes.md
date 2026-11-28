@@ -37,6 +37,16 @@ Bows and crossbows:
 - Scatter (crossbow): amethyst shards that burst into a spray.
 - Torch (crossbow): rapid-fire torches that burn, or get placed when you sneak.
 
+Tridents, maces, shovels and fishing rods:
+
+- Leech (trident): hits heal you; a thrown trident sticks in and drains its target.
+- Warp (trident): a thrown trident takes you where it lands.
+- Meteor (mace): smashes burn the crowd; a charged launch straight up.
+- Thunderstruck (mace): hits arc to nearby creatures; a charged launch, hang and dash.
+- Scooping (shovel): more damage and loot; bury creatures in the ground.
+- Disarm (fishing rod): pull the weapon out of a hooked creature's hand.
+- Grapple (fishing rod): a grappling hook.
+
 Replaces (disables) Aqua Affinity, Respiration, Depth Strider, Feather Falling, Frost Walker, Thorns and Fire Aspect; an item takes one of these enchantments only.
 
 Mechanics inspired by Enchancement by MoriyaShiine; no code or assets of it are used.

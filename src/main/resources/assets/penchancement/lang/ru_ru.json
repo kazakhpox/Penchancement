@@ -57,5 +57,19 @@
   "enchantment.penchancement.scatter": "Разброс",
   "enchantment.penchancement.scatter.desc": "Заряжает осколки аметиста, которые разлетаются веером.",
   "enchantment.penchancement.torch": "Факел",
-  "enchantment.penchancement.torch.desc": "Заряжает только факелы и заряжается быстро. Факелы поджигают тех, в кого попали; выпущенные крадучись, ставятся там, где упали."
+  "enchantment.penchancement.torch.desc": "Заряжает только факелы и заряжается быстро. Факелы поджигают тех, в кого попали; выпущенные крадучись, ставятся там, где упали.",
+  "enchantment.penchancement.leech": "Пиявка",
+  "enchantment.penchancement.leech.desc": "Удары лечат вас. Брошенный трезубец застревает в цели и высасывает её для вас.",
+  "enchantment.penchancement.warp": "Перенос",
+  "enchantment.penchancement.warp.desc": "Промахнувшийся брошенный трезубец переносит вас туда, куда упал.",
+  "enchantment.penchancement.meteor": "Метеор",
+  "enchantment.penchancement.meteor.desc": "Сокрушающие удары поджигают всё вокруг и тянут вниз. Держите использование для заряда: вы взмываете вверх, обжигая всех рядом.",
+  "enchantment.penchancement.thunderstruck": "Громовой удар",
+  "enchantment.penchancement.thunderstruck.desc": "Удары перекидываются на соседних существ. Держите использование для заряда: вас бросает вперёд и вы зависаете в воздухе; ударьте, чтобы ринуться вниз.",
+  "enchantment.penchancement.scooping": "Черпак",
+  "enchantment.penchancement.scooping.desc": "Больше урона и больше добычи. Используйте на существе на мягкой земле, чтобы закопать его.",
+  "enchantment.penchancement.disarm": "Обезоруживание",
+  "enchantment.penchancement.disarm.desc": "Подсечённое существо лишается предмета в руке; у игрока он на время отключается.",
+  "enchantment.penchancement.grapple": "Кошка",
+  "enchantment.penchancement.grapple.desc": "Поплавок цепляется за блоки, и при подсекании вас тянет к нему. Подсечённых существ тянет сильнее."
 }

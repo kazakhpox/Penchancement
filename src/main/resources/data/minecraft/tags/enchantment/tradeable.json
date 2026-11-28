@@ -14,20 +14,27 @@
     "penchancement:chaos",
     "penchancement:dash",
     "penchancement:delay",
+    "penchancement:disarm",
     "penchancement:e_speed",
     "penchancement:extracting",
     "penchancement:frostbite",
     "penchancement:gale",
+    "penchancement:grapple",
+    "penchancement:leech",
     "penchancement:lumberjack",
+    "penchancement:meteor",
     "penchancement:molten",
     "penchancement:perception",
     "penchancement:phasing",
     "penchancement:scatter",
+    "penchancement:scooping",
     "penchancement:slide",
     "penchancement:sticky",
     "penchancement:strafe",
+    "penchancement:thunderstruck",
     "penchancement:torch",
     "penchancement:veil",
-    "penchancement:wardenspine"
+    "penchancement:wardenspine",
+    "penchancement:warp"
   ]
 }

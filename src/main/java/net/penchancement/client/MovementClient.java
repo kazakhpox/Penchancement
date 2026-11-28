@@ -36,6 +36,8 @@ import net.penchancement.ability.AbilityPayload;
  * <li>Buoy (boots): stand and walk on water and lava (sneak to go under); in water you sink unless you hold jump, and rise fast
  * when you do.</li>
  * <li>Sticky (boots): slide slowly down walls, and jump off them.</li>
+ * <li>Meteor and Thunderstruck (mace): hold use for a second to charge. Meteor launches you up; Thunderstruck launches you
+ * forward to hang in the air, and a punch while hanging dashes you down where you look.</li>
  * <li>E-Speed (boots): sprinting fills the E-Meter (the server makes you faster by it); full, hold jump in the air to float
  * while it drains.</li>
  * </ul>
@@ -66,6 +68,9 @@ public final class MovementClient {
     private static double pendingJump;
     private static int reportTicks;
     private static int eMeter;
+    private static int maceCharge;
+    private static int thunderFloat;
+    private static boolean attackWas;
     private static boolean eFloating;
 
     private MovementClient() {
@@ -142,6 +147,7 @@ public final class MovementClient {
             boots(player, jump, jumpPressed, ground, water, sneak);
             gale(player, jump, jumpPressed, ground, water);
             eSpeed(player, jump, ground, water);
+            mace(mc, player, ground);
         } else {
             sliding = false;
             slamming = false;
@@ -350,6 +356,57 @@ public final class MovementClient {
         }
         eFloating = false;
         eMeter = player.isSprinting() ? Math.min(net.penchancement.effect.ArmorEffects.E_METER_FULL, eMeter + 1) : Math.max(0, eMeter - 3);
+    }
+
+    /** The mace's charge: use held for a second while holding it. */
+    private static void mace(Minecraft mc, LocalPlayer player, boolean ground) {
+        boolean attack = mc.options.keyAttack.isDown() && mc.screen == null;
+        boolean attackPressed = attack && !attackWas;
+        attackWas = attack;
+        if (thunderFloat > 0) {
+            thunderFloat--;
+            if (ground) {
+                thunderFloat = 0;
+            } else if (attackPressed) {
+                Vec3 dash = player.getLookAngle().scale(2.0);
+                player.setDeltaMovement(dash.x, Math.min(dash.y, -0.6), dash.z);
+                thunderFloat = 0;
+                puff(player, ParticleTypes.ELECTRIC_SPARK, 12);
+                tell(Ability.THUNDER_DASH);
+                return;
+            } else {
+                Vec3 v = player.getDeltaMovement();
+                player.setDeltaMovement(v.x * 0.9, Math.max(v.y, 0.0), v.z * 0.9);
+                player.resetFallDistance();
+            }
+        }
+        net.minecraft.world.item.ItemStack mace = player.getMainHandItem();
+        int meteor = ModEnchantments.METEOR.levelOn(mace);
+        int thunder = ModEnchantments.THUNDERSTRUCK.levelOn(mace);
+        if ((meteor <= 0 && thunder <= 0) || !mc.options.keyUse.isDown() || mc.screen != null) {
+            maceCharge = 0;
+            return;
+        }
+        if (++maceCharge == 20) {
+            if (meteor > 0) {
+                Vec3 v = player.getDeltaMovement();
+                player.setDeltaMovement(v.x, 1.3 + 0.2 * (meteor - 1), v.z);
+                puff(player, ParticleTypes.FLAME, 16);
+                sound(player, SoundEvents.FIRECHARGE_USE, 0.8F, 0.8F);
+                tell(Ability.METEOR_LAUNCH);
+            } else {
+                Vec3 launch = player.getLookAngle().multiply(1, 0, 1).normalize().scale(1.2 + 0.2 * (thunder - 1));
+                player.setDeltaMovement(launch.x, 0.6, launch.z);
+                thunderFloat = 40 + 20 * thunder;
+                puff(player, ParticleTypes.ELECTRIC_SPARK, 16);
+                tell(Ability.THUNDER_LAUNCH);
+            }
+        }
+    }
+
+    /** For the dev tools. */
+    public static boolean thunderFloating() {
+        return thunderFloat > 0;
     }
 
     /** E-Speed's meter, 0 to {@code ArmorEffects.E_METER_FULL}, for the HUD. */

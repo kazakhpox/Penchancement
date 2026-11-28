@@ -32,6 +32,9 @@ public final class Penchancement {
         net.penchancement.effect.MoltenEffects.register(NeoForge.EVENT_BUS);
         net.penchancement.effect.BowEffects.register(NeoForge.EVENT_BUS);
         net.penchancement.effect.CrossbowEffects.register(NeoForge.EVENT_BUS);
+        net.penchancement.effect.TridentEffects.register(NeoForge.EVENT_BUS);
+        net.penchancement.effect.MaceEffects.register(NeoForge.EVENT_BUS);
+        net.penchancement.effect.ShovelRodEffects.register(NeoForge.EVENT_BUS);
     }
 
     public static ResourceLocation id(String path) {

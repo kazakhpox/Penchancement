@@ -41,7 +41,14 @@ public enum ModEnchantments {
     PHASING(EquipmentSlot.MAINHAND),
     BRIMSTONE(EquipmentSlot.MAINHAND),
     SCATTER(EquipmentSlot.MAINHAND),
-    TORCH(EquipmentSlot.MAINHAND);
+    TORCH(EquipmentSlot.MAINHAND),
+    LEECH(EquipmentSlot.MAINHAND),
+    WARP(EquipmentSlot.MAINHAND),
+    METEOR(EquipmentSlot.MAINHAND),
+    THUNDERSTRUCK(EquipmentSlot.MAINHAND),
+    SCOOPING(EquipmentSlot.MAINHAND),
+    DISARM(EquipmentSlot.MAINHAND),
+    GRAPPLE(EquipmentSlot.MAINHAND);
 
     public final EquipmentSlot slot;
     public final ResourceKey<Enchantment> key;

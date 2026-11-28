@@ -20,7 +20,10 @@ public enum Ability {
     WALL_JUMP(ModEnchantments.STICKY, 0),
     SURFACE(ModEnchantments.BUOY, 10),
     E_FLOAT(ModEnchantments.E_SPEED, 10),
-    DELAY_LAUNCH(ModEnchantments.DELAY, 0);
+    DELAY_LAUNCH(ModEnchantments.DELAY, 0),
+    METEOR_LAUNCH(ModEnchantments.METEOR, 0),
+    THUNDER_LAUNCH(ModEnchantments.THUNDERSTRUCK, 0),
+    THUNDER_DASH(ModEnchantments.THUNDERSTRUCK, 0);
 
     public final ModEnchantments enchantment;
     /** For abilities held over time: ticks between the client's reports (and between progress points). */

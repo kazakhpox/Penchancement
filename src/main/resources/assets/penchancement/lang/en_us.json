@@ -57,5 +57,19 @@
   "enchantment.penchancement.scatter": "Scatter",
   "enchantment.penchancement.scatter.desc": "Loads amethyst shards, which burst into a spray of them.",
   "enchantment.penchancement.torch": "Torch",
-  "enchantment.penchancement.torch.desc": "Loads torches only, and charges fast. Torches set what they hit alight; shot sneaking, they're placed where they land."
+  "enchantment.penchancement.torch.desc": "Loads torches only, and charges fast. Torches set what they hit alight; shot sneaking, they're placed where they land.",
+  "enchantment.penchancement.leech": "Leech",
+  "enchantment.penchancement.leech.desc": "Hits heal you. A thrown trident sticks in its target, draining it for you.",
+  "enchantment.penchancement.warp": "Warp",
+  "enchantment.penchancement.warp.desc": "A thrown trident that misses takes you where it lands.",
+  "enchantment.penchancement.meteor": "Meteor",
+  "enchantment.penchancement.meteor.desc": "Smash attacks set everything near alight and pull it down. Hold use to charge: you launch upward, burning what stands around you.",
+  "enchantment.penchancement.thunderstruck": "Thunderstruck",
+  "enchantment.penchancement.thunderstruck.desc": "Hits arc to nearby creatures. Hold use to charge: you launch forward to hang in the air; punch to dash down and smash.",
+  "enchantment.penchancement.scooping": "Scooping",
+  "enchantment.penchancement.scooping.desc": "More damage and more drops. Use it on a creature on soft ground to bury it.",
+  "enchantment.penchancement.disarm": "Disarm",
+  "enchantment.penchancement.disarm.desc": "Reeling in a hooked creature pulls the item out of its hand; a player's item is disabled for a while.",
+  "enchantment.penchancement.grapple": "Grapple",
+  "enchantment.penchancement.grapple.desc": "The bobber latches onto blocks, and reeling in pulls you to it. Hooked creatures are reeled in harder."
 }

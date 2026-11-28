@@ -816,6 +816,156 @@ public final class ShotDriver {
             }
         }));
 
+
+        // ---- trident, mace, shovel and fishing rod ----
+        then("trident lane", 20, () -> server(player -> {
+            ServerLevel level = player.serverLevel();
+            player.getInventory().clearContent();
+            player.teleportTo(level, 120.5, GROUND, 100.5, 0.0F, 0.0F);
+            var golem = EntityType.IRON_GOLEM.create(level);
+            golem.moveTo(120.5, GROUND, 104.5, 180, 0);
+            golem.setNoAi(true);
+            level.addFreshEntity(golem);
+            Pig pig = EntityType.PIG.create(level);
+            pig.moveTo(122.5, GROUND, 104.5, 0, 0);
+            pig.setNoAi(true);
+            level.addFreshEntity(pig);
+            hold(player, Items.TRIDENT, ModEnchantments.LEECH, 2);
+        }));
+        then("leech", 8, () -> server(player -> {
+            player.setHealth(10.0F);
+            strike(player);
+            check("Leech heals you as you hit", player.getHealth() > 10.0F, "health " + fmt(player.getHealth()));
+            var trident = new net.minecraft.world.entity.projectile.ThrownTrident(player.serverLevel(), player, player.getMainHandItem().copy());
+            trident.shootFromRotation(player, 0.0F, 0.0F, 0.0F, 2.5F, 0.0F);
+            player.serverLevel().addFreshEntity(trident);
+        }));
+        then("check leech throw", 1, () -> server(player -> {
+            var tridents = player.serverLevel().getEntitiesOfClass(net.minecraft.world.entity.projectile.ThrownTrident.class, player.getBoundingBox().inflate(20));
+            check("a thrown Leech trident sticks in its target", tridents.stream().anyMatch(net.penchancement.effect.TridentEffects::leeching),
+                    tridents.size() + " tridents");
+            tridents.forEach(t -> t.discard());
+            golem(player).discard();
+            for (int x = -2; x <= 2; x++) {
+                for (int y = 0; y < 4; y++) {
+                    player.serverLevel().setBlockAndUpdate(new BlockPos(120 + x, GROUND + y, 112), Blocks.STONE.defaultBlockState());
+                }
+            }
+            hold(player, Items.TRIDENT, ModEnchantments.WARP, 1);
+        }));
+        then("warp", 15, () -> server(player -> {
+            var trident = new net.minecraft.world.entity.projectile.ThrownTrident(player.serverLevel(), player, player.getMainHandItem().copy());
+            trident.shootFromRotation(player, 0.0F, 0.0F, 0.0F, 2.5F, 0.0F);
+            player.serverLevel().addFreshEntity(trident);
+        }));
+        then("check warp", 1, () -> server(player -> {
+            check("Warp takes you where the trident lands", player.getZ() > 109.0, "player at z " + fmt(player.getZ()));
+            player.serverLevel().getEntitiesOfClass(net.minecraft.world.entity.projectile.ThrownTrident.class, player.getBoundingBox().inflate(20)).forEach(t -> t.discard());
+            ServerLevel level = player.serverLevel();
+            player.teleportTo(level, 120.5, GROUND, 100.5, 0.0F, 0.0F);
+            var golem = EntityType.IRON_GOLEM.create(level);
+            golem.moveTo(120.5, GROUND, 104.5, 180, 0);
+            golem.setNoAi(true);
+            level.addFreshEntity(golem);
+            hold(player, Items.MACE, ModEnchantments.THUNDERSTRUCK, 1);
+        }));
+        then("thunderstruck", 2, () -> server(player -> {
+            Pig pig = player.serverLevel().getEntitiesOfClass(Pig.class, player.getBoundingBox().inflate(8)).get(0);
+            pig.setHealth(pig.getMaxHealth());
+            strike(player);
+            check("Thunderstruck arcs to creatures near the target", pig.getHealth() < pig.getMaxHealth(), "pig health " + fmt(pig.getHealth()));
+            pig.setHealth(pig.getMaxHealth());
+            pig.clearFire();
+            hold(player, Items.MACE, ModEnchantments.METEOR, 1);
+        }));
+        then("meteor", 2, () -> server(player -> {
+            Pig pig = player.serverLevel().getEntitiesOfClass(Pig.class, player.getBoundingBox().inflate(8)).get(0);
+            player.fallDistance = 3.0F;
+            strike(player);
+            check("Meteor's smash sets what's near alight", pig.isOnFire(), "");
+            pig.clearFire();
+            player.teleportTo(player.serverLevel(), 120.5, GROUND, 102.5, 0.0F, 0.0F);
+            golem(player).setHealth(100.0F);
+        }));
+        then("meteor charge", 26, () -> press(mc().options.keyUse, true));
+        then("check meteor charge", 1, () -> {
+            press(mc().options.keyUse, false);
+            check("a charged Meteor launches you up", pos().y > GROUND + 2.0, "y " + fmt(pos().y - GROUND) + " above ground");
+            server(player -> {
+                var golem = golem(player);
+                check("burning what stands around", golem != null && golem.getHealth() < 100.0F && golem.isOnFire(),
+                        golem == null ? "no golem" : "golem took " + fmt(100.0F - golem.getHealth()));
+                golem.clearFire();
+                hold(player, Items.MACE, ModEnchantments.THUNDERSTRUCK, 1);
+            });
+        });
+        then("thunder charge", 60, () -> server(player -> player.teleportTo(player.serverLevel(), 130.5, GROUND, 100.5, 0.0F, 0.0F)));
+        then("thunder hold", 26, () -> press(mc().options.keyUse, true));
+        then("check thunder", 1, () -> {
+            press(mc().options.keyUse, false);
+            check("a charged Thunderstruck launches you forward to hang in the air", MovementClient.thunderFloating() && pos().z > 103.0
+                    && pos().y > GROUND + 0.5, "at " + fmt(pos()) + (MovementClient.thunderFloating() ? ", hanging" : ""));
+            press(mc().options.keyAttack, true);
+        });
+        then("thunder dash", 1, () -> {
+            press(mc().options.keyAttack, false);
+            check("and a punch dashes you down", !MovementClient.thunderFloating() && mc().player.getDeltaMovement().y < -0.3,
+                    "vy " + fmt(mc().player.getDeltaMovement().y));
+        });
+        then("scooping", 20, () -> server(player -> {
+            ServerLevel level = player.serverLevel();
+            golem(player).discard();
+            player.teleportTo(level, 120.5, GROUND, 100.5, 0.0F, 0.0F);
+            Pig pig = level.getEntitiesOfClass(Pig.class, player.getBoundingBox().inflate(8)).get(0);
+            pig.teleportTo(120.5, GROUND, 102.5);
+            hold(player, Items.DIAMOND_SHOVEL, ModEnchantments.SCOOPING, 1);
+        }));
+        then("bury", 2, () -> server(player -> {
+            Pig pig = player.serverLevel().getEntitiesOfClass(Pig.class, player.getBoundingBox().inflate(8)).get(0);
+            player.interactOn(pig, net.minecraft.world.InteractionHand.MAIN_HAND);
+            check("Scooping buries a creature on soft ground", net.penchancement.effect.ShovelRodEffects.buried(pig) && pig.getY() < GROUND - 0.2,
+                    "pig at y " + fmt(pig.getY() - GROUND));
+        }));
+        then("unbury", 65, () -> { });
+        then("check unbury", 1, () -> server(player -> {
+            Pig pig = player.serverLevel().getEntitiesOfClass(Pig.class, player.getBoundingBox().inflate(8)).get(0);
+            check("and lets it out after a while", !net.penchancement.effect.ShovelRodEffects.buried(pig) && pig.getY() >= GROUND - 0.01,
+                    "pig at y " + fmt(pig.getY() - GROUND));
+            pig.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.IRON_SWORD));
+            hold(player, Items.FISHING_ROD, ModEnchantments.DISARM, 1);
+        }));
+        then("disarm", 2, () -> server(player -> {
+            Pig pig = player.serverLevel().getEntitiesOfClass(Pig.class, player.getBoundingBox().inflate(8)).get(0);
+            var hook = new net.minecraft.world.entity.projectile.FishingHook(player, player.serverLevel(), 0, 0);
+            player.serverLevel().addFreshEntity(hook);
+            try {
+                var hookIn = net.minecraft.world.entity.projectile.FishingHook.class.getDeclaredMethod("setHookedEntity", net.minecraft.world.entity.Entity.class);
+                hookIn.setAccessible(true);
+                hookIn.invoke(hook, pig);
+            } catch (ReflectiveOperationException e) {
+                throw new RuntimeException(e);
+            }
+            player.gameMode.useItem(player, player.serverLevel(), player.getMainHandItem(), net.minecraft.world.InteractionHand.MAIN_HAND);
+            check("Disarm pulls the item out of a hooked creature's hand", pig.getMainHandItem().isEmpty()
+                    && !player.serverLevel().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, pig.getBoundingBox().inflate(4),
+                            item -> item.getItem().is(Items.IRON_SWORD)).isEmpty(), "pig holds " + pig.getMainHandItem());
+            pig.discard();
+            hold(player, Items.FISHING_ROD, ModEnchantments.GRAPPLE, 1);
+        }));
+        then("grapple cast", 10, () -> server(player -> {
+            var hook = new net.minecraft.world.entity.projectile.FishingHook(player, player.serverLevel(), 0, 0);
+            hook.setPos(120.5, GROUND + 0.5, 108.5);
+            hook.setDeltaMovement(Vec3.ZERO);
+            player.serverLevel().addFreshEntity(hook);
+        }));
+        then("grapple reel", 1, () -> server(player -> {
+            var hook = player.fishing;
+            check("Grapple's bobber latches onto the ground", hook != null && net.penchancement.effect.ShovelRodEffects.latched(hook),
+                    hook == null ? "no bobber" : "bobber at " + fmt(hook.position()));
+            player.gameMode.useItem(player, player.serverLevel(), player.getMainHandItem(), net.minecraft.world.InteractionHand.MAIN_HAND);
+            check("and reeling in pulls you to it", player.getDeltaMovement().z > 0.5, "velocity " + fmt(player.getDeltaMovement()));
+        }));
+
         then("done", 20, () -> {
             System.out.println("[check] " + (failures == 0 ? "ALL PASSED" : failures + " FAILED"));
             mc().stop();
@@ -848,7 +998,7 @@ public final class ShotDriver {
         server(player -> {
             var enchantments = player.registryAccess().registryOrThrow(Registries.ENCHANTMENT);
             long ours = enchantments.keySet().stream().filter(id -> id.getNamespace().equals("penchancement")).count();
-            check("all 28 enchantments loaded", ours == 28, ours + " loaded");
+            check("all 35 enchantments loaded", ours == 35, ours + " loaded");
             var definitions = player.registryAccess().registry(ResourceKey.createRegistryKey(ResourceLocation.fromNamespaceAndPath("penchant", "definition")));
             var dash = ModEnchantments.DASH.holder(player);
             var slide = ModEnchantments.SLIDE.holder(player);
