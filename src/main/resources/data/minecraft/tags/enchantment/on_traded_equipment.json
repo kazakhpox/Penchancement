@@ -1,0 +1,13 @@
+{
+  "replace": false,
+  "values": [
+    "penchancement:strafe",
+    "penchancement:amphibious",
+    "penchancement:dash",
+    "penchancement:slide",
+    "penchancement:gale",
+    "penchancement:bouncy",
+    "penchancement:buoy",
+    "penchancement:sticky"
+  ]
+}

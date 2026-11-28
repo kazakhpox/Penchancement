@@ -1,0 +1,21 @@
+{
+  "key.categories.penchancement": "Penchancement",
+  "key.penchancement.chestplate": "Chestplate ability (Strafe)",
+  "key.penchancement.leggings": "Leggings ability (Dash, Slide)",
+  "enchantment.penchancement.strafe": "Strafe",
+  "enchantment.penchancement.strafe.desc": "The chestplate key launches you the way you are walking, or backwards if you stand still.",
+  "enchantment.penchancement.amphibious": "Amphibious",
+  "enchantment.penchancement.amphibious.desc": "Mine and swim underwater as on land, hold your breath longer, and burn out sooner.",
+  "enchantment.penchancement.dash": "Dash",
+  "enchantment.penchancement.dash.desc": "In the air, the leggings key launches you where you look, once until you land.",
+  "enchantment.penchancement.slide": "Slide",
+  "enchantment.penchancement.slide.desc": "Hold the leggings key while running to slide; in the air it slams you down, throwing back everything near.",
+  "enchantment.penchancement.gale": "Gale",
+  "enchantment.penchancement.gale.desc": "Jump again in the air, once for each level; hold jump while falling to glide.",
+  "enchantment.penchancement.bouncy": "Bouncy",
+  "enchantment.penchancement.bouncy.desc": "No fall damage, and a hard landing bounces you back up unless you sneak. Crouch to charge a high jump.",
+  "enchantment.penchancement.buoy": "Buoy",
+  "enchantment.penchancement.buoy.desc": "Walk on water, sneak to go under. Hold jump in water to rise fast; leaving it gives a burst of speed.",
+  "enchantment.penchancement.sticky": "Sticky",
+  "enchantment.penchancement.sticky.desc": "Slide slowly down walls and jump off them."
+}

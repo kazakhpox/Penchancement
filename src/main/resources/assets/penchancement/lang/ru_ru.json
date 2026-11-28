@@ -1,0 +1,21 @@
+{
+  "key.categories.penchancement": "Penchancement",
+  "key.penchancement.chestplate": "Способность нагрудника (Боковой рывок)",
+  "key.penchancement.leggings": "Способность поножей (Рывок, Скольжение)",
+  "enchantment.penchancement.strafe": "Боковой рывок",
+  "enchantment.penchancement.strafe.desc": "Клавиша нагрудника бросает вас в сторону, куда вы идёте, или назад, если вы стоите.",
+  "enchantment.penchancement.amphibious": "Амфибия",
+  "enchantment.penchancement.amphibious.desc": "Под водой копаете и плаваете как на суше, дольше не дышите и быстрее перестаёте гореть.",
+  "enchantment.penchancement.dash": "Рывок",
+  "enchantment.penchancement.dash.desc": "В воздухе клавиша поножей бросает вас туда, куда вы смотрите, один раз до приземления.",
+  "enchantment.penchancement.slide": "Скольжение",
+  "enchantment.penchancement.slide.desc": "Держите клавишу поножей на бегу, чтобы скользить; в воздухе она бросает вас вниз, отбрасывая всех вокруг.",
+  "enchantment.penchancement.gale": "Порыв",
+  "enchantment.penchancement.gale.desc": "Прыгайте ещё раз в воздухе, по разу за уровень; держите прыжок при падении, чтобы планировать.",
+  "enchantment.penchancement.bouncy": "Упругость",
+  "enchantment.penchancement.bouncy.desc": "Никакого урона от падения, а жёсткое приземление подбрасывает обратно, если не красться. Присядьте, чтобы зарядить высокий прыжок.",
+  "enchantment.penchancement.buoy": "Плавучесть",
+  "enchantment.penchancement.buoy.desc": "Ходите по воде, крадитесь, чтобы нырнуть. Держите прыжок в воде, чтобы быстро всплыть; выход из воды даёт рывок скорости.",
+  "enchantment.penchancement.sticky": "Цепкость",
+  "enchantment.penchancement.sticky.desc": "Медленно сползайте по стенам и отпрыгивайте от них."
+}

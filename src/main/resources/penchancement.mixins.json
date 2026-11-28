@@ -1,0 +1,13 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "net.penchancement.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "LiquidBlockMixin",
+    "LivingEntityMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

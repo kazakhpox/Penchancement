@@ -1,0 +1,127 @@
+plugins {
+    id 'java-library'
+    id 'idea'
+    id 'net.neoforged.moddev' version '2.0.141'
+}
+
+version = "${mod_version}+${minecraft_version}"
+group = mod_group_id
+
+base {
+    archivesName = "${mod_id}-neoforge"
+}
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+
+repositories {
+    mavenCentral()
+    exclusiveContent {
+        forRepository {
+            maven {
+                name = 'Modrinth'
+                url = 'https://api.modrinth.com/maven'
+            }
+        }
+        filter { includeGroup('maven.modrinth') }
+    }
+}
+
+neoForge {
+    version = project.neo_version
+
+    parchment {
+        mappingsVersion = project.parchment_mappings_version
+        minecraftVersion = project.parchment_minecraft_version
+    }
+
+    mods {
+        "${mod_id}" {
+            sourceSet(sourceSets.main)
+        }
+    }
+
+    runs {
+        client {
+            client()
+            loadedMods = [neoForge.mods.named(mod_id).get()]
+        }
+        server {
+            server()
+            loadedMods = [neoForge.mods.named(mod_id).get()]
+            gameDirectory = project.file('run-server')
+            programArgument '--nogui'
+        }
+        configureEach {
+            logLevel = org.slf4j.event.Level.INFO
+        }
+    }
+
+}
+
+// Penchant (WoXayZ's NeoForge port) is on no maven: the mod compiles against src/stubs, the signatures of the one Penchant class it
+// calls, never shipped. Put the port's jar at libs/penchant.jar (not committed) to run the dev client.
+sourceSets {
+    stubs {}
+    devtools {
+        compileClasspath += sourceSets.main.output
+        runtimeClasspath += sourceSets.main.output
+    }
+}
+neoForge.addModdingDependenciesTo(sourceSets.stubs)
+neoForge.addModdingDependenciesTo(sourceSets.devtools)
+
+dependencies {
+    compileOnly sourceSets.stubs.output
+    runtimeOnly "maven.modrinth:patchouli:${patchouli_version}"
+    if (file('libs/penchant.jar').exists()) {
+        runtimeOnly files('libs/penchant.jar')
+        devtoolsCompileOnly files('libs/penchant.jar')
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+var generateModMetadata = tasks.register('generateModMetadata', ProcessResources) {
+    var replaceProperties = [
+            minecraft_version        : minecraft_version,
+            minecraft_version_range  : minecraft_version_range,
+            neo_version              : neo_version,
+            loader_version_range     : loader_version_range,
+            mod_id                   : mod_id,
+            mod_name                 : mod_name,
+            mod_license              : mod_license,
+            mod_version              : mod_version,
+            mod_authors              : mod_authors,
+            mod_description          : mod_description,
+    ]
+    inputs.properties replaceProperties
+    expand replaceProperties
+    from 'src/main/templates'
+    into 'build/generated/sources/modMetadata'
+}
+sourceSets.main.resources.srcDir generateModMetadata
+neoForge.ideSyncTask generateModMetadata
+
+tasks.named('jar', Jar) {
+    from('LICENSE') {
+        rename { "LICENSE_${mod_id}" }
+    }
+}
+
+// Dev only, never in the jar: "./gradlew runShots" starts a client that tries every enchantment in a flat world, prints
+// [check] PASS/FAIL lines and takes screenshots. It needs Penchant, so it exists only when libs/penchant.jar is there.
+configurations {
+    devtoolsRuntimeOnly.extendsFrom runtimeOnly
+}
+if (file('libs/penchant.jar').exists()) {
+    var devtools = neoForge.mods.register('penchancement_devtools') { sourceSet(sourceSets.devtools) }
+    neoForge.runs.register('shots') {
+        client()
+        sourceSet = sourceSets.devtools
+        loadedMods = [neoForge.mods.named(mod_id).get(), devtools.get()]
+        gameDirectory = project.file('run-shots')
+        systemProperty 'penchancement.shots', project.file('shots').absolutePath
+    }
+}
