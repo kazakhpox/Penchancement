@@ -37,5 +37,13 @@
   "enchantment.penchancement.extracting": "Extracting",
   "enchantment.penchancement.extracting.desc": "Mining an ore mines its whole vein, unless you sneak.",
   "enchantment.penchancement.apex": "Apex",
-  "enchantment.penchancement.apex.desc": "More damage and reach; a hit from arm's length is always critical."
+  "enchantment.penchancement.apex.desc": "More damage and reach; a hit from arm's length is always critical.",
+  "enchantment.penchancement.adrenaline": "Adrenaline",
+  "enchantment.penchancement.adrenaline.desc": "The more health you are missing, the faster you move and the less damage you take.",
+  "enchantment.penchancement.wardenspine": "Wardenspine",
+  "enchantment.penchancement.wardenspine.desc": "Whoever strikes you is hurt and blinded; blows from behind do much less.",
+  "enchantment.penchancement.e_speed": "E-Speed",
+  "enchantment.penchancement.e_speed.desc": "Sprinting fills the E-Meter, and the fuller it is the faster you run. Full, hold jump in the air to float.",
+  "enchantment.penchancement.molten": "Molten",
+  "enchantment.penchancement.molten.desc": "Sets what it hits alight, smelts what it mines, and lights fires when you sneak."
 }

@@ -10,5 +10,6 @@ import net.penchancement.Penchancement;
 public final class PenchancementClient {
     public PenchancementClient(IEventBus modBus) {
         MovementClient.register(modBus, NeoForge.EVENT_BUS);
+        EMeterHud.register(modBus);
     }
 }

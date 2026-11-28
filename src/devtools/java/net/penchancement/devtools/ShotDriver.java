@@ -610,6 +610,116 @@ public final class ShotDriver {
             check("and the axe wore for each log", player.getMainHandItem().getDamageValue() >= 9, "damage " + player.getMainHandItem().getDamageValue());
         }));
 
+        // ---- missed armour enchantments and Molten ----
+        then("adrenaline", 20, () -> {
+            equip(EquipmentSlot.CHEST, Items.DIAMOND_CHESTPLATE, ModEnchantments.ADRENALINE, 2, 0.5, GROUND, 100.5);
+            server(player -> player.setHealth(10.0F));
+        });
+        then("check adrenaline", 1, () -> server(player -> {
+            var speed = player.getAttribute(Attributes.MOVEMENT_SPEED);
+            boolean fast = speed.getModifier(ResourceLocation.fromNamespaceAndPath("penchancement", "adrenaline_speed")) != null;
+            float before = player.getHealth();
+            player.hurt(player.damageSources().magic(), 4.0F);
+            check("Adrenaline speeds you up when hurt", fast, "speed " + fmt(speed.getValue()));
+            check("and softens blows", before - player.getHealth() < 3.5F, "a 4 damage blow took " + fmt(before - player.getHealth()));
+        }));
+        then("wardenspine", 20, () -> equip(EquipmentSlot.CHEST, Items.DIAMOND_CHESTPLATE, ModEnchantments.WARDENSPINE, 2, 0.5, GROUND, 100.5));
+        then("check wardenspine", 1, () -> server(player -> {
+            ServerLevel level = player.serverLevel();
+            Pig front = EntityType.PIG.create(level);
+            front.moveTo(0.5, GROUND, 102.5, 0, 0);
+            front.setNoAi(true);
+            level.addFreshEntity(front);
+            Pig behind = EntityType.PIG.create(level);
+            behind.moveTo(0.5, GROUND, 98.5, 0, 0);
+            behind.setNoAi(true);
+            level.addFreshEntity(behind);
+            // Peaceful scales a mob's blow on a player to nothing.
+            level.getServer().setDifficulty(Difficulty.NORMAL, true);
+            player.setYRot(0.0F);
+            player.setYHeadRot(0.0F);
+            player.setHealth(20.0F);
+            player.invulnerableTime = 0;
+            player.hurt(player.damageSources().mobAttack(front), 8.0F);
+            float fromFront = 20.0F - player.getHealth();
+            player.setHealth(20.0F);
+            player.invulnerableTime = 0;
+            player.hurt(player.damageSources().mobAttack(behind), 8.0F);
+            float fromBehind = 20.0F - player.getHealth();
+            check("Wardenspine hurts and blinds the attacker", front.getHealth() < front.getMaxHealth() && front.hasEffect(MobEffects.BLINDNESS),
+                    "attacker health " + front.getHealth());
+            check("and blows from behind do much less", fromBehind < fromFront * 0.6F, "front " + fmt(fromFront) + ", behind " + fmt(fromBehind));
+            front.discard();
+            behind.discard();
+            player.setHealth(20.0F);
+            level.getServer().setDifficulty(Difficulty.PEACEFUL, true);
+        }));
+        then("e-speed", 20, () -> {
+            equip(EquipmentSlot.CHEST, Items.AIR, null, 0, 0.5, GROUND, 110.5);
+            equip(EquipmentSlot.FEET, Items.DIAMOND_BOOTS, ModEnchantments.E_SPEED, 2, 0.5, GROUND, 110.5);
+        });
+        then("e-speed run", 75, () -> {
+            mc().options.hideGui = false;
+            press(mc().options.keyUp, true);
+            press(mc().options.keySprint, true);
+        });
+        then("check e-speed", 1, () -> {
+            check("E-Speed's meter fills while sprinting", MovementClient.eMeter() >= 60, "meter " + MovementClient.eMeter());
+            server(player -> {
+                var modifier = player.getAttribute(Attributes.MOVEMENT_SPEED).getModifier(ResourceLocation.fromNamespaceAndPath("penchancement", "e_speed"));
+                check("and makes you faster", modifier != null && modifier.amount() > 0.5, modifier == null ? "no speed" : "speed +" + fmt(modifier.amount() * 100) + "%");
+            });
+            Screenshot.grab(new File(System.getProperty("penchancement.shots")), "04_e_meter.png", mc().getMainRenderTarget(), message -> { });
+            press(mc().options.keyJump, true);
+        });
+        then("e-speed float", 12, () -> {
+            minVy = 0;
+            prevY = Double.NaN;
+            tracking = true;
+        });
+        then("check e-float", 1, () -> {
+            tracking = false;
+            press(mc().options.keyJump, false);
+            press(mc().options.keyUp, false);
+            press(mc().options.keySprint, false);
+            check("full, it lets you float", minVy > -0.02, "fastest fall " + fmt(minVy));
+            mc().options.hideGui = true;
+        });
+        then("molten", 20, () -> server(player -> {
+            ServerLevel level = player.serverLevel();
+            equip(EquipmentSlot.FEET, Items.AIR, null, 0, 80.5, GROUND, 100.5);
+            level.setBlockAndUpdate(new BlockPos(80, GROUND, 102), Blocks.IRON_ORE.defaultBlockState());
+        }));
+        then("check molten", 1, () -> server(player -> {
+            ServerLevel level = player.serverLevel();
+            hold(player, Items.DIAMOND_PICKAXE, ModEnchantments.MOLTEN, 1);
+            player.gameMode.destroyBlock(new BlockPos(80, GROUND, 102));
+            var drops = level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, new net.minecraft.world.phys.AABB(new BlockPos(80, GROUND, 102)).inflate(2));
+            check("Molten smelts what it mines", drops.stream().anyMatch(item -> item.getItem().is(Items.IRON_INGOT)),
+                    drops.stream().map(item -> item.getItem().toString()).toList().toString());
+            drops.forEach(item -> item.discard());
+            Pig pig = EntityType.PIG.create(level);
+            pig.moveTo(80.5, GROUND, 102.5, 0, 0);
+            pig.setNoAi(true);
+            level.addFreshEntity(pig);
+            hold(player, Items.DIAMOND_SWORD, ModEnchantments.MOLTEN, 1);
+        }));
+        then("molten hit", 2, () -> server(player -> {
+            var pigs = player.serverLevel().getEntitiesOfClass(Pig.class, player.getBoundingBox().inflate(6));
+            if (!pigs.isEmpty()) {
+                player.attack(pigs.get(0));
+                check("and sets what it hits alight", pigs.get(0).isOnFire(), "");
+                pigs.get(0).discard();
+            }
+            player.setShiftKeyDown(true);
+            player.gameMode.useItemOn(player, player.serverLevel(), player.getMainHandItem(), net.minecraft.world.InteractionHand.MAIN_HAND,
+                    new net.minecraft.world.phys.BlockHitResult(new Vec3(80.5, GROUND, 104.5), net.minecraft.core.Direction.UP, new BlockPos(80, GROUND - 1, 104), false));
+            player.setShiftKeyDown(false);
+            check("and lights fires when sneaking", player.serverLevel().getBlockState(new BlockPos(80, GROUND, 104)).is(Blocks.FIRE),
+                    player.serverLevel().getBlockState(new BlockPos(80, GROUND, 104)).toString());
+            player.serverLevel().setBlockAndUpdate(new BlockPos(80, GROUND, 104), Blocks.AIR.defaultBlockState());
+        }));
+
         then("done", 20, () -> {
             System.out.println("[check] " + (failures == 0 ? "ALL PASSED" : failures + " FAILED"));
             mc().stop();
@@ -642,14 +752,14 @@ public final class ShotDriver {
         server(player -> {
             var enchantments = player.registryAccess().registryOrThrow(Registries.ENCHANTMENT);
             long ours = enchantments.keySet().stream().filter(id -> id.getNamespace().equals("penchancement")).count();
-            check("all 18 enchantments loaded", ours == 18, ours + " loaded");
+            check("all 22 enchantments loaded", ours == 22, ours + " loaded");
             var definitions = player.registryAccess().registry(ResourceKey.createRegistryKey(ResourceLocation.fromNamespaceAndPath("penchant", "definition")));
             var dash = ModEnchantments.DASH.holder(player);
             var slide = ModEnchantments.SLIDE.holder(player);
             var strafe = ModEnchantments.STRAFE.holder(player);
             check("only one of the mod's enchantments per item", !net.minecraft.world.item.enchantment.Enchantment.areCompatible(dash, slide)
                     && !net.minecraft.world.item.enchantment.Enchantment.areCompatible(dash, strafe), "");
-            for (String vanilla : new String[]{"aqua_affinity", "respiration", "depth_strider", "feather_falling", "frost_walker"}) {
+            for (String vanilla : new String[]{"aqua_affinity", "respiration", "depth_strider", "feather_falling", "frost_walker", "fire_aspect", "thorns"}) {
                 var holder = enchantments.getHolderOrThrow(ResourceKey.create(Registries.ENCHANTMENT, ResourceLocation.withDefaultNamespace(vanilla)));
                 ItemStack boots = new ItemStack(Items.DIAMOND_BOOTS);
                 boots.enchant(holder, 1);

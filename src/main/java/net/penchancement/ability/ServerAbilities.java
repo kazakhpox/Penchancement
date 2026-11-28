@@ -62,6 +62,7 @@ public final class ServerAbilities {
         switch (ability) {
             case SLAM -> state.slamming = true;
             case SURFACE -> state.lastSurface = player.level().getGameTime();
+            case E_FLOAT -> net.penchancement.effect.ArmorEffects.drainMeter(player, 20);
             default -> {
             }
         }

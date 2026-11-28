@@ -36,6 +36,8 @@ import net.penchancement.ability.AbilityPayload;
  * <li>Buoy (boots): stand and walk on water and lava (sneak to go under); in water you sink unless you hold jump, and rise fast
  * when you do.</li>
  * <li>Sticky (boots): slide slowly down walls, and jump off them.</li>
+ * <li>E-Speed (boots): sprinting fills the E-Meter (the server makes you faster by it); full, hold jump in the air to float
+ * while it drains.</li>
  * </ul>
  */
 public final class MovementClient {
@@ -63,6 +65,8 @@ public final class MovementClient {
     /** A charged jump waiting for the player to leave the ground: vanilla's own jump would overwrite it on the ground. */
     private static double pendingJump;
     private static int reportTicks;
+    private static int eMeter;
+    private static boolean eFloating;
 
     private MovementClient() {
     }
@@ -131,6 +135,7 @@ public final class MovementClient {
             leggings(player, legs, legsPressed, ground, water);
             boots(player, jump, jumpPressed, ground, water, sneak);
             gale(player, jump, jumpPressed, ground, water);
+            eSpeed(player, jump, ground, water);
         } else {
             sliding = false;
             slamming = false;
@@ -315,6 +320,35 @@ public final class MovementClient {
                 report(Ability.SURFACE);
             }
         }
+    }
+
+    /** E-Speed: the meter as the client sees it (the server keeps its own for the speed), and floating on a full one. */
+    private static void eSpeed(LocalPlayer player, boolean jump, boolean ground, boolean water) {
+        int level = ModEnchantments.E_SPEED.level(player);
+        if (level <= 0) {
+            eMeter = 0;
+            eFloating = false;
+            return;
+        }
+        if (jump && !ground && !water && (eMeter >= net.penchancement.effect.ArmorEffects.E_METER_FULL || eFloating) && eMeter > 0) {
+            eFloating = true;
+            eMeter = Math.max(0, eMeter - (3 - level));
+            Vec3 v = player.getDeltaMovement();
+            player.setDeltaMovement(v.x, Math.max(v.y, 0.0), v.z);
+            player.resetFallDistance();
+            if (player.tickCount % 3 == 0) {
+                puff(player, ParticleTypes.ELECTRIC_SPARK, 2);
+            }
+            report(Ability.E_FLOAT);
+            return;
+        }
+        eFloating = false;
+        eMeter = player.isSprinting() ? Math.min(net.penchancement.effect.ArmorEffects.E_METER_FULL, eMeter + 1) : Math.max(0, eMeter - 3);
+    }
+
+    /** E-Speed's meter, 0 to {@code ArmorEffects.E_METER_FULL}, for the HUD. */
+    public static int eMeter() {
+        return eMeter;
     }
 
     /** The direction away from the wall the player touches, on the ground plane. */

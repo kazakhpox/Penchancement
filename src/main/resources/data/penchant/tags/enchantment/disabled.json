@@ -5,6 +5,8 @@
     "minecraft:respiration",
     "minecraft:depth_strider",
     "minecraft:feather_falling",
-    "minecraft:frost_walker"
+    "minecraft:frost_walker",
+    "minecraft:fire_aspect",
+    "minecraft:thorns"
   ]
 }

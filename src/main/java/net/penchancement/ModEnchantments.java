@@ -31,7 +31,11 @@ public enum ModEnchantments {
     LUMBERJACK(EquipmentSlot.MAINHAND),
     BURROWING(EquipmentSlot.MAINHAND),
     EXTRACTING(EquipmentSlot.MAINHAND),
-    APEX(EquipmentSlot.MAINHAND);
+    APEX(EquipmentSlot.MAINHAND),
+    ADRENALINE(EquipmentSlot.CHEST),
+    WARDENSPINE(EquipmentSlot.CHEST),
+    E_SPEED(EquipmentSlot.FEET),
+    MOLTEN(EquipmentSlot.MAINHAND);
 
     public final EquipmentSlot slot;
     public final ResourceKey<Enchantment> key;

@@ -23,7 +23,11 @@ Helmets, weapons and tools:
 - Burrowing (pickaxe, shovel): mine three by three.
 - Extracting (pickaxe): mine whole ore veins.
 - Apex (hoe): more damage and reach; hits from arm's length are critical.
+- Adrenaline (chestplate): faster and tougher the more you're hurt.
+- Wardenspine (chestplate): hurts and blinds attackers; blows from behind do less.
+- E-Speed (boots): sprinting fills a meter that speeds you up; float on a full one.
+- Molten (swords and tools): Fire Aspect reworked: shorter fire, smelts what it mines, lights fires.
 
-Replaces (disables) Aqua Affinity, Respiration, Depth Strider, Feather Falling and Frost Walker; an item takes one of these enchantments only.
+Replaces (disables) Aqua Affinity, Respiration, Depth Strider, Feather Falling, Frost Walker, Thorns and Fire Aspect; an item takes one of these enchantments only.
 
 Mechanics inspired by Enchancement by MoriyaShiine; no code or assets of it are used.

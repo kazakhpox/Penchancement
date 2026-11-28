@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
+    "penchancement:adrenaline",
     "penchancement:amphibious",
     "penchancement:apex",
     "penchancement:assimilation",
@@ -10,14 +11,17 @@
     "penchancement:buoy",
     "penchancement:burrowing",
     "penchancement:dash",
+    "penchancement:e_speed",
     "penchancement:extracting",
     "penchancement:frostbite",
     "penchancement:gale",
     "penchancement:lumberjack",
+    "penchancement:molten",
     "penchancement:perception",
     "penchancement:slide",
     "penchancement:sticky",
     "penchancement:strafe",
-    "penchancement:veil"
+    "penchancement:veil",
+    "penchancement:wardenspine"
   ]
 }

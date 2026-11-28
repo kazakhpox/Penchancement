@@ -37,5 +37,13 @@
   "enchantment.penchancement.extracting": "Извлечение",
   "enchantment.penchancement.extracting.desc": "Добытая руда тянет за собой всю жилу, если не красться.",
   "enchantment.penchancement.apex": "Хищник",
-  "enchantment.penchancement.apex.desc": "Больше урона и дальности; удар с вытянутой руки всегда критический."
+  "enchantment.penchancement.apex.desc": "Больше урона и дальности; удар с вытянутой руки всегда критический.",
+  "enchantment.penchancement.adrenaline": "Адреналин",
+  "enchantment.penchancement.adrenaline.desc": "Чем меньше у вас здоровья, тем быстрее вы двигаетесь и тем меньше урона получаете.",
+  "enchantment.penchancement.wardenspine": "Хребет стража",
+  "enchantment.penchancement.wardenspine.desc": "Ударивший вас ранится и слепнет; удары в спину наносят гораздо меньше урона.",
+  "enchantment.penchancement.e_speed": "Э-скорость",
+  "enchantment.penchancement.e_speed.desc": "Бег заполняет Э-шкалу, и чем она полнее, тем быстрее вы бежите. Полная — держите прыжок в воздухе, чтобы парить.",
+  "enchantment.penchancement.molten": "Расплав",
+  "enchantment.penchancement.molten.desc": "Поджигает тех, кого бьёт, переплавляет добытое и разжигает огонь, если присесть."
 }

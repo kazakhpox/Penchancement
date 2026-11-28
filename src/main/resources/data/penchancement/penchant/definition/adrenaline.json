@@ -1,0 +1,8 @@
+{
+  "experience_cost": 4,
+  "book_requirement": 12,
+  "progress_cost_factor": {
+    "base": 10,
+    "per_level_above_first": 10
+  }
+}

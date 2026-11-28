@@ -11,15 +11,21 @@ The enchantments behave as closely as they can to [Enchancement](https://modrint
 | Enchantment | Armour | Levels | What it does |
 |---|---|---|---|
 | Strafe | Chestplate | I–III | Tap the chestplate key (Left Shift, the sneak key) while walking, and you're launched the way you walk. Only a tap counts: holding it to sneak or bridge does nothing. Higher levels go further and recharge faster. |
+| Adrenaline | Chestplate | I–II | The more health you're missing, the faster you move and the less damage you take: up to 50% faster (75% at level II) and up to 25% less damage per level. |
+| Wardenspine | Chestplate | I–II | Whoever strikes you in melee takes 1.5 damage per level and is blinded for 2 seconds per level. A blow from behind does 30% less per level. |
 | Amphibious | Chestplate | I–III | Underwater you mine as fast as on land and swim faster. You also hold your breath longer and stop burning sooner. A Riptide trident keeps working for 2 seconds, plus 1 per level, after you leave water or rain. |
 | Dash | Leggings | I–III | In the air, the leggings key launches you where you look, once until you land. |
 | Slide | Leggings | I–III | Hold the leggings key while running to slide along the ground, much faster than sprinting. In the air the key slams you down: no fall damage, and everything near is knocked back. |
 | Gale | Leggings | I–III | Jump again in the air, once per level. Hold jump while falling to glide; you take no fall damage while gliding. |
 | Bouncy | Boots | I–III | No fall damage, and a hard landing bounces you back up unless you sneak. Crouch to charge a high jump, then jump. |
 | Buoy | Boots | I–II | Walk on water and lava; sneak to go under. Under water you sink instead of floating, and walk along the bottom; hold jump to rise fast. Leaving water gives a burst of speed. |
+| E-Speed | Boots | I–II | Sprinting fills the E-Meter (a bar under the crosshair) in 3 seconds, and the fuller it is, the faster you run: up to 40% faster at level I and 60% at level II. When it's full, hold jump in the air to float while it drains. |
 | Sticky | Boots | I–II | Slide slowly down walls and jump off them, twice per level before you land. Walking leaves a honey trail that slows every creature that steps in it. |
 
 ### Helmets, weapons and tools
+
+![E-Speed's meter, full, under the crosshair](docs/e_meter.png)
+
 
 | Enchantment | Item | Levels | What it does |
 |---|---|---|---|
@@ -32,6 +38,7 @@ The enchantments behave as closely as they can to [Enchancement](https://modrint
 | Lumberjack | Axe | I–II | Chopping a log fells the whole trunk, up to 32 logs per level, unless you sneak. A shield it knocks aside stays down 2 seconds longer per level. |
 | Burrowing | Pickaxe, shovel | I | Mines three by three in the plane of the face you hit, unless you sneak. Only blocks the tool can mine and that aren't much harder than the one you hit. As a weapon, a quarter of the target's armour points are added to the blow. |
 | Extracting | Pickaxe | I–III | Mining an ore extracts its whole vein, up to 8 blocks per level, unless you sneak. The vein's ore and experience come out where you mined, and each ore turns to the rock it sat in: stone, deepslate or netherrack. |
+| Molten | Sword, axe, pickaxe, shovel, hoe | I–II | Enchancement's Fire Aspect. It sets what it hits alight for 2 seconds per level, smelts what it mines (iron ore drops iron, sand drops glass), and lights fires like flint and steel when you sneak and use it on a block. |
 | Apex | Hoe | I–II | +1 damage and +0.5 reach per level. A hit from 2.5 blocks away or more is always critical. |
 
 Extra blocks broken by Lumberjack and Burrowing are broken as if the player broke each one: they give drops and experience, wear the tool, and let other mods have their say.
@@ -47,6 +54,8 @@ Some of these enchantments do what a vanilla one does, and more. The vanilla one
 | Aqua Affinity, Respiration, Depth Strider | Amphibious |
 | Feather Falling | Bouncy |
 | Frost Walker | Buoy |
+| Thorns | Wardenspine |
+| Fire Aspect | Molten |
 
 To keep one of them, override `data/penchant/tags/enchantment/disabled.json` in a datapack.
 
@@ -62,7 +71,7 @@ The Leggings ability default is the sprint key on purpose: with Slide, holding i
 - Movement enchantments level up by use: each level takes about 20–40 uses of the ability, scaled by the item's durability as Penchant scales its own enchantments. Uses held over time, such as gliding, sliding, wall sliding or walking on water, count once every half second.
 - Weapons and tools level up as they wear, the same way Penchant levels its own enchantments.
 - Helmet enchantments level up in their own ways. Assimilation counts once per meal. Perception and Veil count once every half minute that a monster is within 16 blocks.
-- The enchantments are tagged `#penchant:uncommon`; Gale, Frostbite, Burrowing and Extracting are `#penchant:rare`. They can appear as enchanted books in loot and in trades.
+- The enchantments are tagged `#penchant:uncommon`; Gale, Frostbite, Burrowing, Extracting and Wardenspine are `#penchant:rare`. They can appear as enchanted books in loot and in trades.
 
 ## Requirements
 
