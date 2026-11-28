@@ -1,0 +1,30 @@
+{
+  "targets": [
+    "minecraft:chests/ruined_portal"
+  ],
+  "pools": [
+    {
+      "rolls": 1.0,
+      "bonus_rolls": 0.0,
+      "entries": [
+        {
+          "type": "minecraft:empty",
+          "weight": 14
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:book",
+          "functions": [
+            {
+              "function": "minecraft:set_enchantments",
+              "add": false,
+              "enchantments": {
+                "penchancement:molten": 1.0
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

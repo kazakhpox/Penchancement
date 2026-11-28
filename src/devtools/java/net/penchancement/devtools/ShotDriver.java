@@ -1014,9 +1014,59 @@ public final class ShotDriver {
             ItemStack boots = new ItemStack(Items.DIAMOND_BOOTS);
             boots.enchant(enchantments.getHolderOrThrow(ResourceKey.create(Registries.ENCHANTMENT, ResourceLocation.withDefaultNamespace("protection"))), 2);
             check("other vanilla enchantments still apply", !boots.getEnchantments().isEmpty(), "");
+            lootChecks(player);
             check("Penchant has their definitions", definitions.map(r -> r.containsKey(ResourceLocation.fromNamespaceAndPath("penchancement", "dash"))).orElse(false),
                     definitions.map(r -> r.size() + " definitions").orElse("no Penchant definition registry"));
         });
+    }
+
+    /** Rolls every chest our loot modifications reach, 400 times each, and sees which of our books come out. */
+    private void lootChecks(ServerPlayer player) {
+        var registry = player.registryAccess().registryOrThrow(archives.tater.penchant.loot.LootModification.KEY);
+        java.util.Set<String> found = new java.util.TreeSet<>();
+        java.util.List<String> dry = new java.util.ArrayList<>();
+        int tables = 0;
+        var origin = player.position();
+        for (var entry : registry.entrySet()) {
+            if (!entry.getKey().location().getNamespace().equals("penchancement")) {
+                continue;
+            }
+            for (var target : entry.getValue().targets()) {
+                tables++;
+                var table = player.server.reloadableRegistries().getLootTable(target);
+                var set = table.getParamSet();
+                var params = new net.minecraft.world.level.storage.loot.LootParams.Builder(player.serverLevel())
+                        .withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.ORIGIN, origin);
+                if (set.isAllowed(net.minecraft.world.level.storage.loot.parameters.LootContextParams.TOOL)) {
+                    params.withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.TOOL, new ItemStack(Items.FISHING_ROD));
+                }
+                if (set.isAllowed(net.minecraft.world.level.storage.loot.parameters.LootContextParams.THIS_ENTITY)) {
+                    params.withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.THIS_ENTITY, player);
+                }
+                var built = params.create(set);
+                boolean any = false;
+                for (int i = 0; i < 400; i++) {
+                    for (ItemStack stack : table.getRandomItems(built)) {
+                        var stored = stack.get(net.minecraft.core.component.DataComponents.STORED_ENCHANTMENTS);
+                        if (stored == null) {
+                            continue;
+                        }
+                        for (var holder : stored.keySet()) {
+                            var id = holder.unwrapKey().get().location();
+                            if (id.getNamespace().equals("penchancement")) {
+                                found.add(id.getPath());
+                                any = true;
+                            }
+                        }
+                    }
+                }
+                if (!any) {
+                    dry.add(target.location().getPath());
+                }
+            }
+        }
+        check("our books turn up in each themed chest", tables >= 24 && dry.isEmpty(), tables + " tables" + (dry.isEmpty() ? "" : ", none in " + dry));
+        check("every enchantment is found somewhere", found.size() == 35, found.size() + " found");
     }
 
     private void equip(EquipmentSlot slot, Item item, ModEnchantments enchantment, int level, double x, double y, double z) {

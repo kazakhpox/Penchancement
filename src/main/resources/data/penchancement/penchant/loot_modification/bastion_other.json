@@ -1,0 +1,44 @@
+{
+  "targets": [
+    "minecraft:chests/bastion_other",
+    "minecraft:chests/bastion_bridge"
+  ],
+  "pools": [
+    {
+      "rolls": 1.0,
+      "bonus_rolls": 0.0,
+      "entries": [
+        {
+          "type": "minecraft:empty",
+          "weight": 10
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:book",
+          "functions": [
+            {
+              "function": "minecraft:set_enchantments",
+              "add": false,
+              "enchantments": {
+                "penchancement:berserk": 1.0
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:book",
+          "functions": [
+            {
+              "function": "minecraft:set_enchantments",
+              "add": false,
+              "enchantments": {
+                "penchancement:adrenaline": 1.0
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

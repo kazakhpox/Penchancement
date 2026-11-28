@@ -47,6 +47,8 @@ Tridents, maces, shovels and fishing rods:
 - Disarm (fishing rod): pull the weapon out of a hooked creature's hand.
 - Grapple (fishing rod): a grappling hook.
 
+Each enchantment's book is much likelier in the chests that fit it: Frostbite in igloos, Wardenspine and Veil in ancient cities, Molten and Brimstone in nether fortresses, Leech in ocean ruins, Warp in end cities, Meteor and Thunderstruck in ominous vaults, and so on.
+
 Replaces (disables) Aqua Affinity, Respiration, Depth Strider, Feather Falling, Frost Walker, Thorns and Fire Aspect; an item takes one of these enchantments only.
 
 Mechanics inspired by Enchancement by MoriyaShiine; no code or assets of it are used.

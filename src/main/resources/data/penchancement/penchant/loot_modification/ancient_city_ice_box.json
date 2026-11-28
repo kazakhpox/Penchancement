@@ -1,0 +1,30 @@
+{
+  "targets": [
+    "minecraft:chests/ancient_city_ice_box"
+  ],
+  "pools": [
+    {
+      "rolls": 1.0,
+      "bonus_rolls": 0.0,
+      "entries": [
+        {
+          "type": "minecraft:empty",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:book",
+          "functions": [
+            {
+              "function": "minecraft:set_enchantments",
+              "add": false,
+              "enchantments": {
+                "penchancement:frostbite": 1.0
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

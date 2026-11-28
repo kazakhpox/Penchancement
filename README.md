@@ -68,6 +68,38 @@ Extra blocks broken by Lumberjack and Burrowing are broken as if the player brok
 
 An item takes only one of this mod's enchantments: they are all in one exclusive set, `#penchancement:unique`, and so will be the ones still to come. They combine freely with vanilla enchantments, except the ones they replace.
 
+## Where to find them
+
+Penchant unlocks an enchantment at its table once you have its book, so where the books turn up matters. Each enchantment has its own places, where its book is much likelier than in other loot. These are added to the chests' loot through Penchant's loot modifications (`data/penchancement/penchant/loot_modification`) and can be changed or removed by a datapack. The books are level I; Penchant raises the level as you use them.
+
+| Where | Books | Chance per chest |
+|---|---|---|
+| Ancient city | Perception, Veil, Wardenspine | 27% |
+| Ancient city ice box, igloo | Frostbite | 25% |
+| Abandoned mineshaft | Extracting, Burrowing, Torch | 23% |
+| Dungeon | Chaos, Delay | 17% |
+| Stronghold library | Phasing, Delay, Perception | 33% |
+| Trial chambers vault | Strafe, Dash, Gale, Slide, Bouncy, E-Speed | 33% |
+| Trial chambers ominous vault | Meteor, Thunderstruck | 25% |
+| Nether fortress | Molten, Brimstone | 20% |
+| Ruined portal | Molten | 7% |
+| Bastion (other chests and bridge) | Berserk, Adrenaline | 17% |
+| Bastion treasure | Berserk, Adrenaline | 33% |
+| Woodland mansion | Beheading, Lumberjack | 25% |
+| Pillager outpost | Scatter, Torch | 25% |
+| Jungle temple | Apex, Sticky | 33% |
+| Desert pyramid | Scooping | 11% |
+| Shipwreck treasure | Amphibious, Buoy | 14% |
+| Shipwreck supplies | Assimilation, Grapple | 17% |
+| Small ocean ruin | Amphibious, Buoy | 20% |
+| Big ocean ruin | Leech, Amphibious | 20% |
+| Buried treasure | Leech, Buoy | 33% |
+| End city | Warp, Phasing | 25% |
+| Fishing treasure | Disarm, Grapple | 20% |
+| Village houses | Assimilation | 8% |
+
+Elsewhere they still turn up as Penchant has them: in random loot, and the uncommon ones in librarians' trades.
+
 ## Vanilla enchantments replaced
 
 Some of these enchantments do what a vanilla one does, and more. The vanilla ones are put in Penchant's `#penchant:disabled` tag, so they stay off the enchanting table, out of loot and trades, and can't be put on items any more. Items enchanted with them earlier keep them.
