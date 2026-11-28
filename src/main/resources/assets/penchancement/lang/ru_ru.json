@@ -45,5 +45,17 @@
   "enchantment.penchancement.e_speed": "Э-скорость",
   "enchantment.penchancement.e_speed.desc": "Бег заполняет Э-шкалу, и чем она полнее, тем быстрее вы бежите. Полная — держите прыжок в воздухе, чтобы парить.",
   "enchantment.penchancement.molten": "Расплав",
-  "enchantment.penchancement.molten.desc": "Поджигает тех, кого бьёт, переплавляет добытое и разжигает огонь, если присесть."
+  "enchantment.penchancement.molten.desc": "Поджигает тех, кого бьёт, переплавляет добытое и разжигает огонь, если присесть.",
+  "enchantment.penchancement.chaos": "Хаос",
+  "enchantment.penchancement.chaos.desc": "Стрелы несут случайный вредный эффект или полезный, если стрелять крадучись.",
+  "enchantment.penchancement.delay": "Задержка",
+  "enchantment.penchancement.delay.desc": "Стрелы зависают там, где выпущены, и бьют тем сильнее, чем дольше ждут. Ударьте рукой, чтобы отправить их; крадитесь, чтобы направить туда, куда смотрите.",
+  "enchantment.penchancement.phasing": "Фазовый сдвиг",
+  "enchantment.penchancement.phasing.desc": "Стрелы летят прямо, без гравитации, сквозь блоки и мимо щитов.",
+  "enchantment.penchancement.brimstone": "Сера",
+  "enchantment.penchancement.brimstone.desc": "Стреляет лучом сквозь всех на пути, мимо брони, тем сильнее, чем дальше он прошёл. Стоит вам здоровья.",
+  "enchantment.penchancement.scatter": "Разброс",
+  "enchantment.penchancement.scatter.desc": "Заряжает осколки аметиста, которые разлетаются веером.",
+  "enchantment.penchancement.torch": "Факел",
+  "enchantment.penchancement.torch.desc": "Заряжает только факелы и заряжается быстро. Факелы поджигают тех, в кого попали; выпущенные крадучись, ставятся там, где упали."
 }

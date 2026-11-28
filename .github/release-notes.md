@@ -28,6 +28,15 @@ Helmets, weapons and tools:
 - E-Speed (boots): sprinting fills a meter that speeds you up; float on a full one.
 - Molten (swords and tools): Fire Aspect reworked: shorter fire, smelts what it mines, lights fires.
 
+Bows and crossbows:
+
+- Chaos (bow): arrows carry random effects, helpful ones if you sneak.
+- Delay (bow): arrows hang in the air, growing stronger, until you punch them off.
+- Phasing (bow): arrows fly through blocks and past shields.
+- Brimstone (crossbow): a piercing laser that costs health.
+- Scatter (crossbow): amethyst shards that burst into a spray.
+- Torch (crossbow): rapid-fire torches that burn, or get placed when you sneak.
+
 Replaces (disables) Aqua Affinity, Respiration, Depth Strider, Feather Falling, Frost Walker, Thorns and Fire Aspect; an item takes one of these enchantments only.
 
 Mechanics inspired by Enchancement by MoriyaShiine; no code or assets of it are used.

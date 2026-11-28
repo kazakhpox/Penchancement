@@ -41,6 +41,17 @@ The enchantments behave as closely as they can to [Enchancement](https://modrint
 | Molten | Sword, axe, pickaxe, shovel, hoe | I–II | Enchancement's Fire Aspect. It sets what it hits alight for 2 seconds per level, smelts what it mines (iron ore drops iron, sand drops glass), and lights fires like flint and steel when you sneak and use it on a block. |
 | Apex | Hoe | I–II | +1 damage and +0.5 reach per level. A hit from 2.5 blocks away or more is always critical. |
 
+### Bows and crossbows
+
+| Enchantment | Item | Levels | What it does |
+|---|---|---|---|
+| Chaos | Bow | I–II | Each arrow carries a random harmful effect for 5 seconds per level. If you sneak as you shoot, it's a helpful one instead. |
+| Delay | Bow | I–II | Arrows stop where they're shot and hang there for up to 3 seconds, hitting up to 50% harder per level the longer they wait. Punch the air to send them off early; sneak as they go to send them where you look. |
+| Phasing | Bow | I–II | Arrows fly straight, without gravity, through blocks and past shields, for 5 seconds. |
+| Brimstone | Crossbow | I–II | Shoots a laser instead of a bolt. It goes through every creature in its way, past armour: 5 damage plus 2 per level, doubling over 64 blocks. Each shot costs you 1 health plus 1 per level, but never your last. |
+| Scatter | Crossbow | I–II | Also loads amethyst shards. A shard bursts into a spray of 7 (9 at level II) that hit for 2.5 each. |
+| Torch | Crossbow | I–II | Loads torches only, and charges much faster. A torch sets what it hits alight for 3 seconds per level. If you sneak as you shoot, it's placed where it lands. |
+
 Extra blocks broken by Lumberjack and Burrowing are broken as if the player broke each one: they give drops and experience, wear the tool, and let other mods have their say.
 
 An item takes only one of this mod's enchantments: they are all in one exclusive set, `#penchancement:unique`, and so will be the ones still to come. They combine freely with vanilla enchantments, except the ones they replace.
@@ -71,7 +82,7 @@ The Leggings ability default is the sprint key on purpose: with Slide, holding i
 - Movement enchantments level up by use: each level takes about 20–40 uses of the ability, scaled by the item's durability as Penchant scales its own enchantments. Uses held over time, such as gliding, sliding, wall sliding or walking on water, count once every half second.
 - Weapons and tools level up as they wear, the same way Penchant levels its own enchantments.
 - Helmet enchantments level up in their own ways. Assimilation counts once per meal. Perception and Veil count once every half minute that a monster is within 16 blocks.
-- The enchantments are tagged `#penchant:uncommon`; Gale, Frostbite, Burrowing, Extracting and Wardenspine are `#penchant:rare`. They can appear as enchanted books in loot and in trades.
+- The enchantments are tagged `#penchant:uncommon`; Gale, Frostbite, Burrowing, Extracting, Wardenspine, Phasing and Brimstone are `#penchant:rare`. They can appear as enchanted books in loot and in trades.
 
 ## Requirements
 

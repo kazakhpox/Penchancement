@@ -35,7 +35,13 @@ public enum ModEnchantments {
     ADRENALINE(EquipmentSlot.CHEST),
     WARDENSPINE(EquipmentSlot.CHEST),
     E_SPEED(EquipmentSlot.FEET),
-    MOLTEN(EquipmentSlot.MAINHAND);
+    MOLTEN(EquipmentSlot.MAINHAND),
+    CHAOS(EquipmentSlot.MAINHAND),
+    DELAY(EquipmentSlot.MAINHAND),
+    PHASING(EquipmentSlot.MAINHAND),
+    BRIMSTONE(EquipmentSlot.MAINHAND),
+    SCATTER(EquipmentSlot.MAINHAND),
+    TORCH(EquipmentSlot.MAINHAND);
 
     public final EquipmentSlot slot;
     public final ResourceKey<Enchantment> key;
@@ -59,6 +65,16 @@ public enum ModEnchantments {
                 .filter(holder -> stack.getEnchantmentLevel(holder) > 0)
                 .map(holder -> stack)
                 .orElse(ItemStack.EMPTY);
+    }
+
+    /** This enchantment's level on an item, 0 without it (no level or entity needed to find its holder). */
+    public int levelOn(ItemStack stack) {
+        for (var entry : stack.getEnchantments().entrySet()) {
+            if (entry.getKey().is(key)) {
+                return entry.getIntValue();
+            }
+        }
+        return 0;
     }
 
     public Holder<Enchantment> holder(LivingEntity entity) {

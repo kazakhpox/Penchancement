@@ -77,6 +77,12 @@ public final class MovementClient {
             event.register(LEGS_KEY);
         });
         gameBus.addListener(ClientTickEvent.Post.class, event -> tick());
+        // Delay: a punch at the air sends the player's waiting arrows off (the server holds them).
+        gameBus.addListener(net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.LeftClickEmpty.class, event -> {
+            if (Minecraft.getInstance().player != null && ModEnchantments.DELAY.level(Minecraft.getInstance().player) > 0) {
+                tell(Ability.DELAY_LAUNCH);
+            }
+        });
     }
 
     /**

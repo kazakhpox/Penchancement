@@ -720,6 +720,102 @@ public final class ShotDriver {
             player.serverLevel().setBlockAndUpdate(new BlockPos(80, GROUND, 104), Blocks.AIR.defaultBlockState());
         }));
 
+        // ---- bow and crossbow ----
+        then("range", 20, () -> server(player -> {
+            ServerLevel level = player.serverLevel();
+            for (int x = -1; x <= 1; x++) {
+                for (int y = 0; y < 4; y++) {
+                    level.setBlockAndUpdate(new BlockPos(100 + x, GROUND + y, 106), Blocks.STONE.defaultBlockState());
+                }
+            }
+            var golem = EntityType.IRON_GOLEM.create(level);
+            golem.moveTo(100.5, GROUND, 110.5, 180, 0);
+            golem.setNoAi(true);
+            level.addFreshEntity(golem);
+            player.getInventory().clearContent();
+            player.getInventory().setItem(8, new ItemStack(Items.ARROW, 64));
+            equip(EquipmentSlot.HEAD, Items.AIR, null, 0, 100.5, GROUND, 100.5);
+        }));
+        then("chaos", 3, () -> server(player -> shootBow(player, ModEnchantments.CHAOS, 1, -30.0F)));
+        then("check chaos", 1, () -> server(player -> {
+            var arrows = player.serverLevel().getEntitiesOfClass(net.minecraft.world.entity.projectile.Arrow.class, player.getBoundingBox().inflate(30));
+            check("Chaos arrows carry an effect", arrows.stream().anyMatch(arrow -> arrow.getColor() != -1), arrows.size() + " arrows");
+            arrows.forEach(arrow -> arrow.discard());
+        }));
+        then("delay", 20, () -> server(player -> shootBow(player, ModEnchantments.DELAY, 1, 0.0F)));
+        then("check delay", 1, () -> server(player -> {
+            var arrows = player.serverLevel().getEntitiesOfClass(net.minecraft.world.entity.projectile.AbstractArrow.class, player.getBoundingBox().inflate(30));
+            check("Delay arrows hang where they're shot", arrows.size() == 1 && net.penchancement.effect.BowEffects.delayed(arrows.get(0))
+                    && arrows.get(0).distanceTo(player) < 3.0F, arrows.isEmpty() ? "no arrow" : "arrow " + fmt(arrows.get(0).distanceTo(player)) + " away");
+            net.penchancement.effect.BowEffects.launchAll(player);
+        }));
+        then("check delay launch", 1, () -> server(player -> {
+            var arrows = player.serverLevel().getEntitiesOfClass(net.minecraft.world.entity.projectile.AbstractArrow.class, player.getBoundingBox().inflate(30));
+            check("and a punch sends them off", !arrows.isEmpty() && arrows.get(0).getDeltaMovement().length() > 1.0,
+                    arrows.isEmpty() ? "no arrow" : "speed " + fmt(arrows.get(0).getDeltaMovement().length()));
+        }));
+        then("phasing", 30, () -> server(player -> {
+            player.serverLevel().getEntitiesOfClass(net.minecraft.world.entity.projectile.AbstractArrow.class, player.getBoundingBox().inflate(40)).forEach(a -> a.discard());
+            golem(player).setHealth(100.0F);
+            shootBow(player, ModEnchantments.PHASING, 1, 0.0F);
+        }));
+        then("check phasing", 1, () -> server(player -> {
+            var golem = golem(player);
+            check("Phasing arrows go through walls", golem != null && golem.getHealth() < golem.getMaxHealth(), "golem health " + (golem == null ? "-" : golem.getHealth()));
+            for (int x = -1; x <= 1; x++) {
+                for (int y = 0; y < 4; y++) {
+                    player.serverLevel().setBlockAndUpdate(new BlockPos(100 + x, GROUND + y, 106), Blocks.AIR.defaultBlockState());
+                }
+            }
+        }));
+        then("brimstone", 2, () -> server(player -> {
+            golem(player).setHealth(100.0F);
+            player.setHealth(20.0F);
+            shootCrossbow(player, ModEnchantments.BRIMSTONE, 1, new ItemStack(Items.ARROW), false);
+        }));
+        then("check brimstone", 1, () -> server(player -> {
+            var golem = golem(player);
+            check("Brimstone's laser hits", golem.getHealth() < 100.0F, "golem took " + fmt(100.0F - golem.getHealth()));
+            check("and costs the shooter health", player.getHealth() < 20.0F, "player health " + player.getHealth());
+            player.setHealth(20.0F);
+        }));
+        then("scatter", 1, () -> server(player -> {
+            golem(player).setHealth(100.0F);
+            ItemStack plain = new ItemStack(Items.CROSSBOW);
+            ItemStack scatter = new ItemStack(Items.CROSSBOW);
+            scatter.enchant(ModEnchantments.SCATTER.holder(player), 1);
+            var item = (net.minecraft.world.item.ProjectileWeaponItem) Items.CROSSBOW;
+            check("Scatter loads amethyst shards", item.getAllSupportedProjectiles(scatter).test(new ItemStack(Items.AMETHYST_SHARD))
+                    && !item.getAllSupportedProjectiles(plain).test(new ItemStack(Items.AMETHYST_SHARD)), "");
+            shootCrossbow(player, ModEnchantments.SCATTER, 1, new ItemStack(Items.AMETHYST_SHARD), false);
+        }));
+        then("check scatter", 15, () -> server(player -> check("and a shard bursts into a spray that hits",
+                golem(player).getHealth() <= 100.0F - 2.5F * 5, "golem took " + fmt(100.0F - golem(player).getHealth()) + " (2.5 a shard)")));
+        then("torch", 1, () -> server(player -> {
+            ItemStack torch = new ItemStack(Items.CROSSBOW);
+            torch.enchant(ModEnchantments.TORCH.holder(player), 1);
+            var item = (net.minecraft.world.item.ProjectileWeaponItem) Items.CROSSBOW;
+            check("Torch loads torches only", item.getAllSupportedProjectiles(torch).test(new ItemStack(Items.TORCH))
+                    && !item.getAllSupportedProjectiles(torch).test(new ItemStack(Items.ARROW)), "");
+            player.setShiftKeyDown(true);
+            player.teleportTo(player.serverLevel(), 100.5, GROUND, 100.5, 0.0F, 60.0F);
+        }));
+        then("torch shoot", 25, () -> server(player -> {
+            shootCrossbow(player, ModEnchantments.TORCH, 1, new ItemStack(Items.TORCH), true);
+            player.setShiftKeyDown(false);
+        }));
+        then("check torch", 1, () -> server(player -> {
+            boolean placed = false;
+            for (BlockPos pos : BlockPos.betweenClosed(96, GROUND, 98, 105, GROUND + 2, 108)) {
+                placed |= player.serverLevel().getBlockState(pos).is(Blocks.TORCH);
+            }
+            check("and, shot sneaking, places them where they land", placed, "");
+            var golem = golem(player);
+            if (golem != null) {
+                golem.discard();
+            }
+        }));
+
         then("done", 20, () -> {
             System.out.println("[check] " + (failures == 0 ? "ALL PASSED" : failures + " FAILED"));
             mc().stop();
@@ -752,7 +848,7 @@ public final class ShotDriver {
         server(player -> {
             var enchantments = player.registryAccess().registryOrThrow(Registries.ENCHANTMENT);
             long ours = enchantments.keySet().stream().filter(id -> id.getNamespace().equals("penchancement")).count();
-            check("all 22 enchantments loaded", ours == 22, ours + " loaded");
+            check("all 28 enchantments loaded", ours == 28, ours + " loaded");
             var definitions = player.registryAccess().registry(ResourceKey.createRegistryKey(ResourceLocation.fromNamespaceAndPath("penchant", "definition")));
             var dash = ModEnchantments.DASH.holder(player);
             var slide = ModEnchantments.SLIDE.holder(player);
@@ -795,8 +891,34 @@ public final class ShotDriver {
         player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, stack);
     }
 
+    /** A full draw of a bow with this enchantment, at this pitch, facing south. */
+    private static void shootBow(ServerPlayer player, ModEnchantments enchantment, int level, float pitch) {
+        player.teleportTo(player.serverLevel(), 100.5, GROUND, 100.5, 0.0F, pitch);
+        player.setXRot(pitch);
+        player.setYRot(0.0F);
+        ItemStack bow = new ItemStack(Items.BOW);
+        bow.enchant(enchantment.holder(player), level);
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, bow);
+        bow.releaseUsing(player.serverLevel(), player, bow.getUseDuration(player) - 20);
+    }
+
+    /** A crossbow with this enchantment, loaded with this ammunition, fired where the player looks. */
+    private static void shootCrossbow(ServerPlayer player, ModEnchantments enchantment, int level, ItemStack ammo, boolean keepPose) {
+        if (!keepPose) {
+            player.teleportTo(player.serverLevel(), 100.5, GROUND, 100.5, 0.0F, 0.0F);
+            player.setXRot(0.0F);
+            player.setYRot(0.0F);
+        }
+        ItemStack crossbow = new ItemStack(Items.CROSSBOW);
+        crossbow.enchant(enchantment.holder(player), level);
+        crossbow.set(net.minecraft.core.component.DataComponents.CHARGED_PROJECTILES, net.minecraft.world.item.component.ChargedProjectiles.of(ammo));
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, crossbow);
+        ((net.minecraft.world.item.CrossbowItem) Items.CROSSBOW).performShooting(player.serverLevel(), player, net.minecraft.world.InteractionHand.MAIN_HAND,
+                crossbow, 3.15F, 1.0F, null);
+    }
+
     private static net.minecraft.world.entity.animal.IronGolem golem(ServerPlayer player) {
-        var golems = player.serverLevel().getEntitiesOfClass(net.minecraft.world.entity.animal.IronGolem.class, player.getBoundingBox().inflate(10));
+        var golems = player.serverLevel().getEntitiesOfClass(net.minecraft.world.entity.animal.IronGolem.class, player.getBoundingBox().inflate(16));
         return golems.isEmpty() ? null : golems.get(0);
     }
 

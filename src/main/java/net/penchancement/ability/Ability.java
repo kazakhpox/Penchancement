@@ -19,7 +19,8 @@ public enum Ability {
     WALL_SLIDE(ModEnchantments.STICKY, 10),
     WALL_JUMP(ModEnchantments.STICKY, 0),
     SURFACE(ModEnchantments.BUOY, 10),
-    E_FLOAT(ModEnchantments.E_SPEED, 10);
+    E_FLOAT(ModEnchantments.E_SPEED, 10),
+    DELAY_LAUNCH(ModEnchantments.DELAY, 0);
 
     public final ModEnchantments enchantment;
     /** For abilities held over time: ticks between the client's reports (and between progress points). */

@@ -45,5 +45,17 @@
   "enchantment.penchancement.e_speed": "E-Speed",
   "enchantment.penchancement.e_speed.desc": "Sprinting fills the E-Meter, and the fuller it is the faster you run. Full, hold jump in the air to float.",
   "enchantment.penchancement.molten": "Molten",
-  "enchantment.penchancement.molten.desc": "Sets what it hits alight, smelts what it mines, and lights fires when you sneak."
+  "enchantment.penchancement.molten.desc": "Sets what it hits alight, smelts what it mines, and lights fires when you sneak.",
+  "enchantment.penchancement.chaos": "Chaos",
+  "enchantment.penchancement.chaos.desc": "Arrows carry a random harmful effect, or a helpful one if you sneak as you shoot.",
+  "enchantment.penchancement.delay": "Delay",
+  "enchantment.penchancement.delay.desc": "Arrows hang where they're shot, hitting harder the longer they wait. Punch to send them off; sneak to send them where you look.",
+  "enchantment.penchancement.phasing": "Phasing",
+  "enchantment.penchancement.phasing.desc": "Arrows fly straight, without gravity, through blocks and past shields.",
+  "enchantment.penchancement.brimstone": "Brimstone",
+  "enchantment.penchancement.brimstone.desc": "Shoots a laser through everything in its way, past armour, stronger the further it goes. It costs you health.",
+  "enchantment.penchancement.scatter": "Scatter",
+  "enchantment.penchancement.scatter.desc": "Loads amethyst shards, which burst into a spray of them.",
+  "enchantment.penchancement.torch": "Torch",
+  "enchantment.penchancement.torch.desc": "Loads torches only, and charges fast. Torches set what they hit alight; shot sneaking, they're placed where they land."
 }

@@ -9,14 +9,18 @@
     "penchancement:berserk",
     "penchancement:bouncy",
     "penchancement:buoy",
+    "penchancement:chaos",
     "penchancement:dash",
+    "penchancement:delay",
     "penchancement:e_speed",
     "penchancement:lumberjack",
     "penchancement:molten",
     "penchancement:perception",
+    "penchancement:scatter",
     "penchancement:slide",
     "penchancement:sticky",
     "penchancement:strafe",
+    "penchancement:torch",
     "penchancement:veil"
   ]
 }

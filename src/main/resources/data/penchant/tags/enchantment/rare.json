@@ -1,10 +1,12 @@
 {
   "replace": false,
   "values": [
+    "penchancement:brimstone",
     "penchancement:burrowing",
     "penchancement:extracting",
     "penchancement:frostbite",
     "penchancement:gale",
+    "penchancement:phasing",
     "penchancement:wardenspine"
   ]
 }

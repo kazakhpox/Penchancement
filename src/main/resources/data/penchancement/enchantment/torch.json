@@ -1,0 +1,31 @@
+{
+  "description": {
+    "translate": "enchantment.penchancement.torch"
+  },
+  "supported_items": "#minecraft:enchantable/crossbow",
+  "weight": 2,
+  "max_level": 2,
+  "min_cost": {
+    "base": 12,
+    "per_level_above_first": 10
+  },
+  "max_cost": {
+    "base": 62,
+    "per_level_above_first": 10
+  },
+  "anvil_cost": 4,
+  "slots": [
+    "mainhand"
+  ],
+  "exclusive_set": "#penchancement:unique",
+  "effects": {
+    "minecraft:crossbow_charge_time": {
+      "type": "minecraft:add",
+      "value": {
+        "type": "minecraft:linear",
+        "base": -0.5,
+        "per_level_above_first": -0.25
+      }
+    }
+  }
+}

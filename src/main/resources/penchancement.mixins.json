@@ -4,8 +4,10 @@
   "package": "net.penchancement.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
+    "CrossbowItemMixin",
     "LiquidBlockMixin",
     "LivingEntityMixin",
+    "ProjectileWeaponItemMixin",
     "TridentItemMixin"
   ],
   "injectors": {
