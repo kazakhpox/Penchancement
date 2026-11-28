@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:aqua_affinity",
+    "minecraft:respiration",
+    "minecraft:depth_strider",
+    "minecraft:feather_falling",
+    "minecraft:frost_walker"
+  ]
+}

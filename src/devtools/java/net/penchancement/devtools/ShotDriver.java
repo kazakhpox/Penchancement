@@ -338,6 +338,20 @@ public final class ShotDriver {
             long ours = enchantments.keySet().stream().filter(id -> id.getNamespace().equals("penchancement")).count();
             check("all 8 enchantments loaded", ours == 8, ours + " loaded");
             var definitions = player.registryAccess().registry(ResourceKey.createRegistryKey(ResourceLocation.fromNamespaceAndPath("penchant", "definition")));
+            var dash = ModEnchantments.DASH.holder(player);
+            var slide = ModEnchantments.SLIDE.holder(player);
+            var strafe = ModEnchantments.STRAFE.holder(player);
+            check("only one of the mod's enchantments per item", !net.minecraft.world.item.enchantment.Enchantment.areCompatible(dash, slide)
+                    && !net.minecraft.world.item.enchantment.Enchantment.areCompatible(dash, strafe), "");
+            for (String vanilla : new String[]{"aqua_affinity", "respiration", "depth_strider", "feather_falling", "frost_walker"}) {
+                var holder = enchantments.getHolderOrThrow(ResourceKey.create(Registries.ENCHANTMENT, ResourceLocation.withDefaultNamespace(vanilla)));
+                ItemStack boots = new ItemStack(Items.DIAMOND_BOOTS);
+                boots.enchant(holder, 1);
+                check(vanilla + " is disabled", boots.getEnchantments().isEmpty(), "still applies: " + boots.getEnchantments());
+            }
+            ItemStack boots = new ItemStack(Items.DIAMOND_BOOTS);
+            boots.enchant(enchantments.getHolderOrThrow(ResourceKey.create(Registries.ENCHANTMENT, ResourceLocation.withDefaultNamespace("protection"))), 2);
+            check("other vanilla enchantments still apply", !boots.getEnchantments().isEmpty(), "");
             check("Penchant has their definitions", definitions.map(r -> r.containsKey(ResourceLocation.fromNamespaceAndPath("penchancement", "dash"))).orElse(false),
                     definitions.map(r -> r.size() + " definitions").orElse("no Penchant definition registry"));
         });

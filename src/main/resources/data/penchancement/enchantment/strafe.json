@@ -17,5 +17,5 @@
   "slots": [
     "chest"
   ],
-  "exclusive_set": "#penchancement:exclusive_set/chestplate"
+  "exclusive_set": "#penchancement:unique"
 }

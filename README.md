@@ -17,7 +17,19 @@ The mechanics are inspired by [Enchancement](https://modrinth.com/mod/enchanceme
 | Buoy | Boots | I–II | Walk on water; sneak to go under. Hold jump in water to rise fast, and get a burst of speed as you leave it. |
 | Sticky | Boots | I–II | Slide slowly down walls and jump off them, twice per level before you land. |
 
-Enchantments for the same armour piece don't combine. Strafe and Amphibious exclude each other; so do Dash, Slide and Gale, and Bouncy, Buoy and Sticky.
+An item takes only one of this mod's enchantments: they are all in one exclusive set, `#penchancement:unique`, and so will be the ones still to come. They combine freely with vanilla enchantments, except the ones they replace.
+
+## Vanilla enchantments replaced
+
+Some of these enchantments do what a vanilla one does, and more. The vanilla ones are put in Penchant's `#penchant:disabled` tag, so they stay off the enchanting table, out of loot and trades, and can't be put on items any more. Items enchanted with them earlier keep them.
+
+| Vanilla | Replaced by |
+|---|---|
+| Aqua Affinity, Respiration, Depth Strider | Amphibious |
+| Feather Falling | Bouncy |
+| Frost Walker | Buoy |
+
+To keep one of them, override `data/penchant/tags/enchantment/disabled.json` in a datapack.
 
 There are two keys, both rebindable under Controls → Penchancement:
 - **Chestplate ability** (Strafe), Left Alt by default.

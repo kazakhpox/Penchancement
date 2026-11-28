@@ -11,4 +11,6 @@ New enchantments for Penchant, levelled up by using them. First batch, movement:
 - Buoy (boots): walk on water.
 - Sticky (boots): wall slides and wall jumps.
 
+Replaces (disables) Aqua Affinity, Respiration, Depth Strider, Feather Falling and Frost Walker; an item takes one of these enchantments only.
+
 Mechanics inspired by Enchancement by MoriyaShiine; no code or assets of it are used.
