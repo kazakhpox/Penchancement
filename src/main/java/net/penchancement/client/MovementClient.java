@@ -27,23 +27,26 @@ import net.penchancement.ability.AbilityPayload;
  * ({@link AbilityPayload}) for what only it can do.
  *
  * <ul>
- * <li>Strafe (chestplate): the chestplate key launches you the way you are walking, backwards if you are not.</li>
+ * <li>Strafe (chestplate): a tap of the chestplate key (Left Shift, as sneaking) launches you the way you are walking. Only a
+ * tap: holding it to sneak, or to bridge, does nothing.</li>
  * <li>Dash (leggings): in the air, the leggings key launches you where you look, once until you land.</li>
  * <li>Slide (leggings): holding the leggings key while running slides you along the ground; in the air it slams you down.</li>
  * <li>Gale (leggings): jump again in the air, once per level; hold jump while falling to glide.</li>
  * <li>Bouncy (boots): no fall damage, and a hard landing bounces you back up unless you sneak; crouch to charge a jump.</li>
- * <li>Buoy (boots): stand and walk on water (sneak to go under); hold jump in water to rise fast.</li>
+ * <li>Buoy (boots): stand and walk on water and lava (sneak to go under); in water you sink unless you hold jump, and rise fast
+ * when you do.</li>
  * <li>Sticky (boots): slide slowly down walls, and jump off them.</li>
  * </ul>
  */
 public final class MovementClient {
     public static final KeyMapping CHEST_KEY = new KeyMapping("key.penchancement.chestplate", InputConstants.Type.KEYSYM,
-            GLFW.GLFW_KEY_LEFT_ALT, "key.categories.penchancement");
+            GLFW.GLFW_KEY_LEFT_SHIFT, "key.categories.penchancement");
     public static final KeyMapping LEGS_KEY = new KeyMapping("key.penchancement.leggings", InputConstants.Type.KEYSYM,
             GLFW.GLFW_KEY_LEFT_CONTROL, "key.categories.penchancement");
 
     private static boolean jumpWas;
     private static boolean chestWas;
+    private static int chestHeld;
     private static boolean legsWas;
     private static boolean groundWas = true;
     private static int airTicks;
@@ -101,7 +104,9 @@ public final class MovementClient {
         boolean chest = held(CHEST_KEY);
         boolean legs = held(LEGS_KEY);
         boolean jumpPressed = jump && !jumpWas;
-        boolean chestPressed = chest && !chestWas;
+        // Strafe goes on a tap: the key released after at most 6 ticks down.
+        boolean chestPressed = !chest && chestWas && chestHeld <= 6;
+        chestHeld = chest ? chestHeld + 1 : 0;
         boolean legsPressed = legs && !legsWas;
         jumpWas = jump;
         chestWas = chest;
@@ -153,6 +158,9 @@ public final class MovementClient {
     private static void strafe(LocalPlayer player, boolean pressed, boolean ground, boolean water) {
         int level = ModEnchantments.STRAFE.level(player);
         if (level <= 0 || !pressed || strafeCooldown > 0 || water) {
+            return;
+        }
+        if (Math.abs(player.input.leftImpulse) < 0.01F && Math.abs(player.input.forwardImpulse) < 0.01F) {
             return;
         }
         Vec3 direction = walkDirection(player).scale(0.8 + 0.2 * (level - 1));
@@ -298,8 +306,12 @@ public final class MovementClient {
             if (water && jump && !sneak) {
                 Vec3 v = player.getDeltaMovement();
                 player.setDeltaMovement(v.x, Math.max(v.y, 0.22 + 0.06 * buoy), v.z);
+            } else if (water && !ground) {
+                // No floating: under water the player sinks, and walks along the bottom.
+                Vec3 v = player.getDeltaMovement();
+                player.setDeltaMovement(v.x, Math.min(v.y, -0.08), v.z);
             }
-            if (ground && player.level().getFluidState(player.blockPosition().below()).is(FluidTags.WATER)) {
+            if (ground && !player.level().getFluidState(player.blockPosition().below()).isEmpty()) {
                 report(Ability.SURFACE);
             }
         }

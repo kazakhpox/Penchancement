@@ -121,7 +121,7 @@ public final class ServerAbilities {
         state.wasInWater = inWater;
     }
 
-    /** Slide's slam: everything near is thrown away from where the player landed, and hurt a little. */
+    /** Slide's slam: everything near is thrown away from where the player landed. */
     private static void slam(ServerPlayer player, State state) {
         state.slamming = false;
         int level = ModEnchantments.SLIDE.level(player);
@@ -136,7 +136,6 @@ public final class ServerAbilities {
             away = away.normalize().scale(0.6 + 0.2 * level);
             target.push(away.x, 0.35 + 0.1 * level, away.z);
             target.hurtMarked = true;
-            target.hurt(player.damageSources().playerAttack(player), 1.0F + level);
         }
         level0.sendParticles(ParticleTypes.EXPLOSION, player.getX(), player.getY() + 0.1, player.getZ(), 2, 0.4, 0.0, 0.4, 0.0);
         level0.playSound(null, player.blockPosition(), SoundEvents.MACE_SMASH_GROUND, SoundSource.PLAYERS, 1.0F, 0.9F);

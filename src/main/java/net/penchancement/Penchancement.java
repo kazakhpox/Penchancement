@@ -25,6 +25,9 @@ public final class Penchancement {
         net.penchancement.effect.HelmetEffects.register(NeoForge.EVENT_BUS);
         net.penchancement.effect.WeaponEffects.register(NeoForge.EVENT_BUS);
         net.penchancement.effect.ToolEffects.register(NeoForge.EVENT_BUS);
+        net.penchancement.effect.WaterMemory.register(NeoForge.EVENT_BUS);
+        net.penchancement.effect.HoneyTrail.register(NeoForge.EVENT_BUS);
+        net.penchancement.effect.IceStatues.register(NeoForge.EVENT_BUS);
     }
 
     public static ResourceLocation id(String path) {

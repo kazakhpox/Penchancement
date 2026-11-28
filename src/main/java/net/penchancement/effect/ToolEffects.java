@@ -28,7 +28,8 @@ import net.penchancement.ModEnchantments;
  * would break it (drops, experience, the tool's wear, other mods' say), so the tool wears and levels up in Penchant per block.
  * <ul>
  * <li>Burrowing (pickaxe, shovel): the eight blocks around it, in the plane of the face you mined.</li>
- * <li>Extracting (pickaxe): the ore's whole vein, up to 8 blocks per level.</li>
+ * <li>Extracting (pickaxe): the ore's whole vein (up to 8 blocks per level) gives up its ore, and turns to the stone it sat in:
+ * the ore comes out where you mined, and the vein's rock stays standing.</li>
  * <li>Lumberjack (axe): the whole trunk, up to 32 logs per level.</li>
  * </ul>
  */
@@ -54,7 +55,8 @@ public final class ToolEffects {
         if (ModEnchantments.BURROWING.level(player) > 0) {
             more = burrow(player, level, origin, state);
         } else if (ModEnchantments.EXTRACTING.level(player) > 0 && state.is(Tags.Blocks.ORES)) {
-            more = connected(level, origin, other -> other.is(state.getBlock()), 8 * ModEnchantments.EXTRACTING.level(player), false);
+            extract(player, level, origin, connected(level, origin, other -> other.is(state.getBlock()), 8 * ModEnchantments.EXTRACTING.level(player), false));
+            return;
         } else if (ModEnchantments.LUMBERJACK.level(player) > 0 && state.is(BlockTags.LOGS)) {
             more = connected(level, origin, other -> other.is(BlockTags.LOGS), 32 * ModEnchantments.LUMBERJACK.level(player), true);
         }
@@ -73,6 +75,52 @@ public final class ToolEffects {
         } finally {
             breaking = false;
         }
+    }
+
+    /**
+     * Extracting: each ore of the vein drops what it would if mined (and its experience) at the block the player mined, wears the
+     * tool by one, and becomes the stone it sat in.
+     */
+    private static void extract(ServerPlayer player, ServerLevel level, BlockPos origin, List<BlockPos> vein) {
+        ItemStack tool = player.getMainHandItem();
+        for (BlockPos pos : vein) {
+            if (tool.isEmpty()) {
+                break;
+            }
+            BlockState ore = level.getBlockState(pos);
+            var blockEntity = level.getBlockEntity(pos);
+            for (ItemStack drop : net.minecraft.world.level.block.Block.getDrops(ore, level, pos, blockEntity, player, tool)) {
+                net.minecraft.world.level.block.Block.popResource(level, origin, drop);
+            }
+            int experience = ore.getExpDrop(level, pos, blockEntity, player, tool);
+            if (experience > 0) {
+                net.minecraft.world.entity.ExperienceOrb.award(level, Vec3.atCenterOf(origin), experience);
+            }
+            level.setBlockAndUpdate(pos, rockOf(ore));
+            level.levelEvent(2001, pos, net.minecraft.world.level.block.Block.getId(ore));
+            tool.hurtAndBreak(1, player, net.minecraft.world.entity.EquipmentSlot.MAINHAND);
+        }
+    }
+
+    /** The stone an ore sits in: deepslate, netherrack, end stone, or stone. */
+    private static BlockState rockOf(BlockState ore) {
+        if (ore.is(Tags.Blocks.ORES_IN_GROUND_DEEPSLATE)) {
+            return net.minecraft.world.level.block.Blocks.DEEPSLATE.defaultBlockState();
+        }
+        if (ore.is(Tags.Blocks.ORES_IN_GROUND_NETHERRACK)) {
+            return net.minecraft.world.level.block.Blocks.NETHERRACK.defaultBlockState();
+        }
+        String path = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(ore.getBlock()).getPath();
+        if (path.contains("deepslate")) {
+            return net.minecraft.world.level.block.Blocks.DEEPSLATE.defaultBlockState();
+        }
+        if (path.contains("nether")) {
+            return net.minecraft.world.level.block.Blocks.NETHERRACK.defaultBlockState();
+        }
+        if (path.contains("end")) {
+            return net.minecraft.world.level.block.Blocks.END_STONE.defaultBlockState();
+        }
+        return net.minecraft.world.level.block.Blocks.STONE.defaultBlockState();
     }
 
     /** The eight neighbours of the mined block in the plane of the face the player is looking at, that this tool mines as well. */

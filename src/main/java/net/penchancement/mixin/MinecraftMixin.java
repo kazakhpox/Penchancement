@@ -10,14 +10,18 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.penchancement.ModEnchantments;
 
-/** Perception II: creatures within 16 blocks of the player glow, so they show through walls. Client only, the player's own sight. */
+/** Perception: creatures within 16 blocks of the player (32 at II) glow, so they show through walls. Client only, the player's own sight. */
 @Mixin(Minecraft.class)
 public abstract class MinecraftMixin {
+    private static double range(int level) {
+        return level <= 0 ? -1 : level >= 2 ? 32 * 32 : 16 * 16;
+    }
+
     @Inject(method = "shouldEntityAppearGlowing", at = @At("HEAD"), cancellable = true)
     private void penchancement$perception(Entity entity, CallbackInfoReturnable<Boolean> cir) {
         var player = ((Minecraft) (Object) this).player;
         if (player != null && entity != player && entity instanceof LivingEntity && !entity.isInvisible()
-                && entity.distanceToSqr(player) <= 16 * 16 && ModEnchantments.PERCEPTION.level(player) >= 2) {
+                && entity.distanceToSqr(player) <= range(ModEnchantments.PERCEPTION.level(player))) {
             cir.setReturnValue(true);
         }
     }

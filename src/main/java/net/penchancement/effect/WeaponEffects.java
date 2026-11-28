@@ -27,8 +27,10 @@ import net.penchancement.ModEnchantments;
  * The weapon enchantments, all on melee hits with the enchanted weapon in the main hand.
  * <ul>
  * <li>Berserk (sword): the more health you are missing, the harder you hit.</li>
- * <li>Frostbite (sword): hits freeze, as powder snow does; a frozen kill bursts and freezes what stands around it.</li>
- * <li>Beheading (axe): kills now and then drop their head.</li>
+ * <li>Frostbite (sword): hits freeze, as powder snow does; a frozen kill is left as an ice statue ({@link IceStatues}).</li>
+ * <li>Beheading (axe): kills now and then drop their head; a blow to the head hits harder.</li>
+ * <li>Lumberjack (axe): disables a shield for longer.</li>
+ * <li>Burrowing (pickaxe, shovel): the more armour the target wears, the harder the hit.</li>
  * <li>Apex (hoe): a hit from out at arm's length is always critical.</li>
  * </ul>
  * Weapons level up in Penchant as they wear, as Penchant's own do.
@@ -39,8 +41,10 @@ public final class WeaponEffects {
 
     public static void register(IEventBus bus) {
         bus.addListener(LivingIncomingDamageEvent.class, WeaponEffects::berserk);
+        bus.addListener(LivingIncomingDamageEvent.class, WeaponEffects::headshot);
+        bus.addListener(LivingIncomingDamageEvent.class, WeaponEffects::burrowing);
+        bus.addListener(net.neoforged.neoforge.event.entity.living.LivingShieldBlockEvent.class, WeaponEffects::lumberjack);
         bus.addListener(LivingDamageEvent.Post.class, WeaponEffects::frostbite);
-        bus.addListener(LivingDeathEvent.class, WeaponEffects::frozenBurst);
         bus.addListener(LivingDropsEvent.class, WeaponEffects::beheading);
         bus.addListener(CriticalHitEvent.class, WeaponEffects::apex);
     }
@@ -63,6 +67,54 @@ public final class WeaponEffects {
         }
     }
 
+    /** Beheading: 20% more damage per level when the blow lands on the head (the top fifth of the target, where the player aims). */
+    private static void headshot(LivingIncomingDamageEvent event) {
+        Player player = meleeAttacker(event.getSource());
+        LivingEntity target = event.getEntity();
+        if (player == null) {
+            return;
+        }
+        int level = ModEnchantments.BEHEADING.level(player);
+        if (level <= 0) {
+            return;
+        }
+        var box = target.getBoundingBox();
+        var eye = player.getEyePosition();
+        var hit = box.inflate(0.1).clip(eye, eye.add(player.getLookAngle().scale(8.0)));
+        if (hit.isPresent() && hit.get().y >= box.maxY - box.getYsize() * 0.2) {
+            event.setAmount(event.getAmount() * (1.0F + 0.2F * level));
+            if (target.level() instanceof ServerLevel server) {
+                server.sendParticles(ParticleTypes.CRIT, hit.get().x, hit.get().y, hit.get().z, 6, 0.1, 0.1, 0.1, 0.1);
+            }
+        }
+    }
+
+    /** Burrowing: a quarter of the target's armour points added to the blow. */
+    private static void burrowing(LivingIncomingDamageEvent event) {
+        Player player = meleeAttacker(event.getSource());
+        if (player != null && ModEnchantments.BURROWING.level(player) > 0) {
+            event.setAmount(event.getAmount() + event.getEntity().getArmorValue() * 0.25F);
+        }
+    }
+
+    /** Lumberjack: a player's shield that it knocks aside stays down 2 seconds longer per level than vanilla's 5. */
+    private static void lumberjack(net.neoforged.neoforge.event.entity.living.LivingShieldBlockEvent event) {
+        if (!event.getBlocked() || !(event.getEntity() instanceof Player blocker) || !(blocker.level() instanceof ServerLevel server)) {
+            return;
+        }
+        Player player = meleeAttacker(event.getDamageSource());
+        int level = player == null ? 0 : ModEnchantments.LUMBERJACK.level(player);
+        if (level <= 0) {
+            return;
+        }
+        var shield = blocker.getUseItem().getItem();
+        // Vanilla sets its 5-second cooldown after this event; the longer one is set on the next tick.
+        server.getServer().tell(new net.minecraft.server.TickTask(server.getServer().getTickCount() + 1, () -> {
+            blocker.getCooldowns().addCooldown(shield, 100 + 40 * level);
+            blocker.stopUsingItem();
+        }));
+    }
+
     /** Frostbite: each hit adds three seconds of freezing per level, on top of what the target already has. */
     private static void frostbite(LivingDamageEvent.Post event) {
         Player player = meleeAttacker(event.getSource());
@@ -77,26 +129,6 @@ public final class WeaponEffects {
                 server.sendParticles(ParticleTypes.SNOWFLAKE, target.getX(), target.getY(0.6), target.getZ(), 8, 0.3, 0.4, 0.3, 0.02);
             }
         }
-    }
-
-    /** A creature killed frozen with Frostbite shatters into ice that freezes everything within two blocks. */
-    private static void frozenBurst(LivingDeathEvent event) {
-        Player player = meleeAttacker(event.getSource());
-        LivingEntity dead = event.getEntity();
-        if (player == null || !dead.isFullyFrozen() || !(dead.level() instanceof ServerLevel server)) {
-            return;
-        }
-        int level = ModEnchantments.FROSTBITE.level(player);
-        if (level <= 0) {
-            return;
-        }
-        for (LivingEntity near : server.getEntitiesOfClass(LivingEntity.class, new AABB(dead.blockPosition()).inflate(2.0),
-                e -> e != dead && e != player && e.isAlive() && e.canFreeze())) {
-            near.setTicksFrozen(Math.max(near.getTicksFrozen(), near.getTicksRequiredToFreeze() + 60 * level));
-        }
-        server.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.ICE.defaultBlockState()),
-                dead.getX(), dead.getY(0.5), dead.getZ(), 30, 0.4, 0.5, 0.4, 0.1);
-        server.playSound(null, dead.blockPosition(), SoundEvents.GLASS_BREAK, SoundSource.PLAYERS, 1.0F, 1.2F);
     }
 
     /** Beheading: a 4% chance per level that a kill drops its head; a player's head at five times that. */

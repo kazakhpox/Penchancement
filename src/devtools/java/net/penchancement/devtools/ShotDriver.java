@@ -117,12 +117,33 @@ public final class ShotDriver {
 
         // Strafe: standing still, the key throws you backwards.
         then("strafe on", 20, () -> equip(EquipmentSlot.CHEST, Items.DIAMOND_CHESTPLATE, ModEnchantments.STRAFE, 1, 0.5, GROUND, 0.5));
+        // A tap of the key while walking left throws the player left (east, facing south).
+        then("strafe walk", 3, () -> press(mc().options.keyLeft, true));
         then("strafe", 2, () -> {
             mark = pos();
             press(MovementClient.CHEST_KEY, true);
         });
-        then("strafe release", 20, () -> press(MovementClient.CHEST_KEY, false));
-        then("check strafe", 5, () -> check("Strafe threw the player back", pos().z - mark.z < -1.5, "moved " + fmt(pos().subtract(mark))));
+        then("strafe release", 12, () -> press(MovementClient.CHEST_KEY, false));
+        then("check strafe", 5, () -> {
+            press(mc().options.keyLeft, false);
+            check("a tap of Strafe threw the player the way they walked", pos().x - mark.x > 2.0, "moved " + fmt(pos().subtract(mark)));
+        });
+        // Holding the key (sneaking, bridging) while walking does not.
+        then("strafe hold", 20, () -> {
+            equip(EquipmentSlot.CHEST, Items.DIAMOND_CHESTPLATE, ModEnchantments.STRAFE, 1, 0.5, GROUND, 0.5);
+        });
+        then("strafe held", 25, () -> {
+            mark = pos();
+            press(MovementClient.CHEST_KEY, true);
+            press(mc().options.keyShift, true);
+            press(mc().options.keyLeft, true);
+        });
+        then("check strafe held", 5, () -> {
+            press(MovementClient.CHEST_KEY, false);
+            press(mc().options.keyShift, false);
+            press(mc().options.keyLeft, false);
+            check("holding it only sneaks", pos().x - mark.x < 3.0, "moved " + fmt(pos().subtract(mark)));
+        });
 
         // Dash: in the air, the leggings key throws you where you look (south here).
         then("dash on", 20, () -> equip(EquipmentSlot.LEGS, Items.DIAMOND_LEGGINGS, ModEnchantments.DASH, 1, 0.5, GROUND, 10.5));
@@ -210,7 +231,8 @@ public final class ShotDriver {
         then("check slam", 5, () -> server(player -> {
             var pigs = player.serverLevel().getEntitiesOfClass(Pig.class, player.getBoundingBox().inflate(12));
             double moved = pigs.isEmpty() ? 0 : pigs.get(0).position().distanceTo(new Vec3(1.5, GROUND, 42.5));
-            check("Slam threw the pig back", moved > 1.0, "pig moved " + fmt(moved) + ", hurt " + (pigs.isEmpty() ? "-" : pigs.get(0).getHealth()));
+            check("Slam threw the pig back", moved > 1.0, "pig moved " + fmt(moved));
+            check("without hurting it", !pigs.isEmpty() && pigs.get(0).getHealth() >= pigs.get(0).getMaxHealth(), "pig health " + (pigs.isEmpty() ? "-" : pigs.get(0).getHealth()));
             check("and the player took no fall damage", player.getHealth() >= healthMark, "health " + player.getHealth());
             check("Penchant counted the uses", legsProgress(player), "leggings components " + player.getItemBySlot(EquipmentSlot.LEGS).getComponents());
             pigs.forEach(pig -> pig.discard());
@@ -298,16 +320,71 @@ public final class ShotDriver {
 
         // Amphibious: underwater attributes.
         then("amphibious on", 20, () -> equip(EquipmentSlot.CHEST, Items.DIAMOND_CHESTPLATE, ModEnchantments.AMPHIBIOUS, 2, 0.5, GROUND, 60.5));
+        then("lava", 40, () -> server(player -> {
+            ServerLevel level = player.serverLevel();
+            for (int x = -1; x <= 1; x++) {
+                for (int z = -1; z <= 1; z++) {
+                    level.setBlockAndUpdate(new BlockPos(30 + x, GROUND - 1, z), Blocks.LAVA.defaultBlockState());
+                }
+            }
+            ItemStack boots = new ItemStack(Items.DIAMOND_BOOTS);
+            boots.enchant(ModEnchantments.BUOY.holder(player), 1);
+            player.setItemSlot(EquipmentSlot.FEET, boots);
+            player.setHealth(player.getMaxHealth());
+            player.teleportTo(level, 30.5, GROUND + 1, 0.5, 0.0F, 0.0F);
+        }));
+        then("check lava", 1, () -> server(player -> {
+            check("Buoy walks on lava too", player.getY() > GROUND - 0.2 && !player.isInLava() && !player.isOnFire() && player.getHealth() >= player.getMaxHealth(),
+                    "y " + fmt(player.getY() - GROUND) + ", in lava " + player.isInLava() + ", burning " + player.isOnFire() + ", health " + player.getHealth());
+            player.setItemSlot(EquipmentSlot.FEET, ItemStack.EMPTY);
+            player.teleportTo(player.serverLevel(), 0.5, GROUND, 60.5, 0.0F, 0.0F);
+            player.clearFire();
+        }));
+        then("honey", 2, () -> {
+            equip(EquipmentSlot.FEET, Items.DIAMOND_BOOTS, ModEnchantments.STICKY, 1, 0.5, GROUND, 66.5);
+        });
+        then("honey walk", 20, () -> press(mc().options.keyUp, true));
+        then("honey stop", 5, () -> press(mc().options.keyUp, false));
+        then("honey pig", 15, () -> server(player -> {
+            Pig pig = EntityType.PIG.create(player.serverLevel());
+            pig.moveTo(0.5, GROUND, 68.5, 0, 0);
+            pig.setNoAi(true);
+            player.serverLevel().addFreshEntity(pig);
+        }));
+        then("check honey", 1, () -> server(player -> {
+            var pigs = player.serverLevel().getEntitiesOfClass(Pig.class, player.getBoundingBox().inflate(12));
+            check("Sticky leaves a honey trail", net.penchancement.effect.HoneyTrail.honeyed(player.serverLevel(), new BlockPos(0, GROUND, 68)), "");
+            check("that slows creatures", !pigs.isEmpty() && pigs.get(0).hasEffect(MobEffects.MOVEMENT_SLOWDOWN), pigs.size() + " pigs");
+            pigs.forEach(pig -> pig.discard());
+            player.setItemSlot(EquipmentSlot.FEET, ItemStack.EMPTY);
+        }));
         then("check amphibious", 5, () -> server(player -> {
             double mining = player.getAttributeValue(Attributes.SUBMERGED_MINING_SPEED);
             double breath = player.getAttributeValue(Attributes.OXYGEN_BONUS);
             check("Amphibious II mines underwater as on land", mining >= 0.99, "submerged mining speed " + fmt(mining));
             check("and holds its breath longer", breath >= 2.0, "oxygen bonus " + fmt(breath));
+            player.teleportTo(player.serverLevel(), POOL.getX() + 0.5, GROUND - 1, POOL.getZ() + 0.5, 0.0F, 0.0F);
         }));
+        then("amphibious out", 30, () -> server(player -> player.teleportTo(player.serverLevel(), 0.5, GROUND, 60.5, 0.0F, 0.0F)));
+        then("check riptide", 70, () -> server(player -> check("Amphibious keeps Riptide going a while out of water",
+                net.penchancement.effect.WaterMemory.wetEnough(player), "")));
+        then("check riptide over", 1, () -> server(player -> check("but not for ever",
+                !net.penchancement.effect.WaterMemory.wetEnough(player), "")));
 
         // ---- batch 2: helmets, weapons, tools ----
         then("perception on", 30, () -> equip(EquipmentSlot.HEAD, Items.DIAMOND_HELMET, ModEnchantments.PERCEPTION, 1, 40.5, GROUND, 70.5));
         then("check perception", 1, () -> server(player -> check("Perception gives night vision", player.hasEffect(MobEffects.NIGHT_VISION), "")));
+        then("perception walls", 20, () -> server(player -> {
+            Pig pig = EntityType.PIG.create(player.serverLevel());
+            pig.moveTo(40.5, GROUND, 80.5, 0, 0);
+            pig.setNoAi(true);
+            player.serverLevel().addFreshEntity(pig);
+        }));
+        then("check perception walls", 1, () -> {
+            var pigs = mc().level.getEntitiesOfClass(Pig.class, mc().player.getBoundingBox().inflate(14));
+            check("Perception I shows creatures through walls within 16 blocks", !pigs.isEmpty() && mc().shouldEntityAppearGlowing(pigs.get(0)), pigs.size() + " pigs");
+            server(player -> player.serverLevel().getEntitiesOfClass(Pig.class, player.getBoundingBox().inflate(14)).forEach(pig -> pig.discard()));
+        });
         then("perception 2", 20, () -> {
             equip(EquipmentSlot.HEAD, Items.DIAMOND_HELMET, ModEnchantments.PERCEPTION, 2, 40.5, GROUND, 70.5);
             server(player -> {
@@ -346,6 +423,20 @@ public final class ShotDriver {
             player.getInventory().clearContent();
             equip(EquipmentSlot.HEAD, Items.AIR, null, 0, 40.5, GROUND, 70.5);
         }));
+        then("eat faster", 5, () -> server(player -> {
+            equip(EquipmentSlot.HEAD, Items.DIAMOND_HELMET, ModEnchantments.ASSIMILATION, 1, 40.5, GROUND, 70.5);
+        }));
+        then("check eat faster", 5, () -> server(player -> {
+            player.getFoodData().setFoodLevel(10);
+            player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(Items.COOKED_BEEF, 2));
+            player.startUsingItem(net.minecraft.world.InteractionHand.MAIN_HAND);
+            int ticks = player.getUseItemRemainingTicks();
+            player.stopUsingItem();
+            check("Assimilation eats faster", ticks > 0 && ticks <= 20, ticks + " ticks to eat steak (vanilla 32)");
+            player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+            player.setItemSlot(EquipmentSlot.HEAD, ItemStack.EMPTY);
+            player.getFoodData().setFoodLevel(20);
+        }));
         then("golem", 30, () -> server(player -> {
             var golem = EntityType.IRON_GOLEM.create(player.serverLevel());
             golem.moveTo(40.5, GROUND, 82.5, 0, 0);
@@ -366,6 +457,63 @@ public final class ShotDriver {
             strike(player);
             var golem = golem(player);
             check("Frostbite freezes", golem != null && golem.getTicksFrozen() > 100, "frozen " + (golem == null ? "-" : golem.getTicksFrozen()) + " ticks");
+        }));
+        then("statue", 10, () -> server(player -> {
+            ServerLevel level = player.serverLevel();
+            hold(player, Items.DIAMOND_SWORD, ModEnchantments.FROSTBITE, 2);
+            Pig pig = EntityType.PIG.create(level);
+            pig.moveTo(44.5, GROUND, 80.5, 0, 0);
+            pig.setNoAi(true);
+            level.addFreshEntity(pig);
+            Pig bystander = EntityType.PIG.create(level);
+            bystander.moveTo(46.5, GROUND, 80.5, 0, 0);
+            bystander.setNoAi(true);
+            level.addFreshEntity(bystander);
+            pig.setTicksFrozen(pig.getTicksRequiredToFreeze() + 100);
+            pig.hurt(player.damageSources().playerAttack(player), 100.0F);
+        }));
+        then("check statue", 5, () -> server(player -> {
+            var statues = player.serverLevel().getEntitiesOfClass(Pig.class, player.getBoundingBox().inflate(14), net.penchancement.effect.IceStatues::isStatue);
+            check("Frostbite leaves a frozen kill as an ice statue", statues.size() == 1, statues.size() + " statues");
+            if (!statues.isEmpty()) {
+                statues.get(0).hurt(player.damageSources().playerAttack(player), 1.0F);
+            }
+        }));
+        then("check shatter", 5, () -> server(player -> {
+            var pigs = player.serverLevel().getEntitiesOfClass(Pig.class, player.getBoundingBox().inflate(14));
+            long statues = pigs.stream().filter(net.penchancement.effect.IceStatues::isStatue).count();
+            boolean frozen = pigs.stream().anyMatch(pig -> !net.penchancement.effect.IceStatues.isStatue(pig) && pig.getTicksFrozen() > 100);
+            check("a blow shatters the statue", statues == 0, statues + " statues left");
+            check("and its shards freeze what is near", frozen, "");
+            pigs.forEach(pig -> pig.discard());
+        }));
+        then("headshot hold", 20, () -> server(player -> {
+            hold(player, Items.DIAMOND_AXE, ModEnchantments.BEHEADING, 3);
+            player.teleportTo(player.serverLevel(), 40.5, GROUND, 81.0, 0.0F, 45.0F);
+        }));
+        then("headshot body", 30, () -> server(player -> damageMark = strike(player)));
+        then("headshot head", 30, () -> server(player -> {
+            player.teleportTo(player.serverLevel(), 40.5, GROUND, 81.0, 0.0F, -40.0F);
+            float head = strike(player);
+            check("Beheading hits harder on the head", head > damageMark * 1.3F, "body " + fmt(damageMark) + ", head " + fmt(head));
+        }));
+        then("armour hold", 20, () -> server(player -> {
+            var golem = golem(player);
+            golem.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.DIAMOND_CHESTPLATE));
+            golem.setItemSlot(EquipmentSlot.LEGS, new ItemStack(Items.DIAMOND_LEGGINGS));
+            player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(Items.DIAMOND_PICKAXE));
+            player.teleportTo(player.serverLevel(), 40.5, GROUND, 81.0, 0.0F, 0.0F);
+        }));
+        then("armour plain", 30, () -> server(player -> {
+            damageMark = strike(player);
+            hold(player, Items.DIAMOND_PICKAXE, ModEnchantments.BURROWING, 1);
+        }));
+        then("armour burrowing", 30, () -> server(player -> {
+            float burrow = strike(player);
+            check("Burrowing hits armour harder", burrow > damageMark + 0.8F, "plain " + fmt(damageMark) + ", burrowing " + fmt(burrow)
+                    + " against armour " + golem(player).getArmorValue());
+            golem(player).setItemSlot(EquipmentSlot.CHEST, ItemStack.EMPTY);
+            golem(player).setItemSlot(EquipmentSlot.LEGS, ItemStack.EMPTY);
         }));
         then("apex hold", 30, () -> server(player -> {
             hold(player, Items.DIAMOND_HOE, ModEnchantments.APEX, 2);
@@ -434,8 +582,15 @@ public final class ShotDriver {
             for (BlockPos pos : BlockPos.betweenClosed(57, GROUND, 92, 64, GROUND + 4, 98)) {
                 left += level.getBlockState(pos).is(Blocks.IRON_ORE) ? 1 : 0;
             }
-            check("Extracting mines the whole vein", left == 0, left + " iron ore left");
-            check("and nothing else", level.getBlockState(new BlockPos(59, GROUND, 95)).is(Blocks.STONE), "");
+            int stone = 0;
+            for (BlockPos pos : new BlockPos[]{new BlockPos(61, GROUND, 95), new BlockPos(61, GROUND + 1, 95), new BlockPos(62, GROUND + 2, 96),
+                    new BlockPos(60, GROUND, 96), new BlockPos(59, GROUND + 1, 94)}) {
+                stone += level.getBlockState(pos).is(Blocks.STONE) ? 1 : 0;
+            }
+            long raw = level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, player.getBoundingBox().inflate(8))
+                    .stream().filter(item -> item.getItem().is(Items.RAW_IRON)).mapToInt(item -> item.getItem().getCount()).sum();
+            check("Extracting takes the whole vein's ore", left == 0 && raw >= 6, left + " iron ore left, " + raw + " raw iron dropped");
+            check("and leaves the vein's stone standing", stone == 5, stone + " of 5 ores turned to stone");
         }));
         then("lumberjack", 5, () -> server(player -> {
             ServerLevel level = player.serverLevel();

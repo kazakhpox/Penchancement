@@ -2,7 +2,7 @@
 
 An addon for [Penchant](https://github.com/WoXayZ/PenchantNeoforged) (WoXayZ's NeoForge port, "Penchant Reforged") on NeoForge 1.21.1. It adds new enchantments that live in Penchant's system: you unlock them at Penchant's enchanting table, and they level up as you use them. Every use of an ability counts towards the next level, alongside the wear Penchant already counts.
 
-The mechanics are inspired by [Enchancement](https://modrinth.com/mod/enchancement) by MoriyaShiine. Nothing of Enchancement's is used here: the code, numbers, textures and texts are this mod's own.
+The enchantments behave as closely as they can to [Enchancement](https://modrinth.com/mod/enchancement)'s, by MoriyaShiine, going by what Enchancement's enchantments are described to do. Nothing of Enchancement's is used here: the code, numbers, textures and texts are this mod's own.
 
 ## Enchantments
 
@@ -10,31 +10,31 @@ The mechanics are inspired by [Enchancement](https://modrinth.com/mod/enchanceme
 
 | Enchantment | Armour | Levels | What it does |
 |---|---|---|---|
-| Strafe | Chestplate | I–III | The chestplate key launches you the way you are walking, or backwards if you stand still. Higher levels go further and recharge faster. |
-| Amphibious | Chestplate | I–III | Underwater you mine as fast as on land and swim faster. You also hold your breath longer and stop burning sooner. |
+| Strafe | Chestplate | I–III | Tap the chestplate key (Left Shift, the sneak key) while walking, and you're launched the way you walk. Only a tap counts: holding it to sneak or bridge does nothing. Higher levels go further and recharge faster. |
+| Amphibious | Chestplate | I–III | Underwater you mine as fast as on land and swim faster. You also hold your breath longer and stop burning sooner. A Riptide trident keeps working for 2 seconds, plus 1 per level, after you leave water or rain. |
 | Dash | Leggings | I–III | In the air, the leggings key launches you where you look, once until you land. |
-| Slide | Leggings | I–III | Hold the leggings key while running to slide along the ground, much faster than sprinting. In the air the key slams you down: no fall damage, and everything near is thrown back and hurt. |
+| Slide | Leggings | I–III | Hold the leggings key while running to slide along the ground, much faster than sprinting. In the air the key slams you down: no fall damage, and everything near is knocked back. |
 | Gale | Leggings | I–III | Jump again in the air, once per level. Hold jump while falling to glide; you take no fall damage while gliding. |
 | Bouncy | Boots | I–III | No fall damage, and a hard landing bounces you back up unless you sneak. Crouch to charge a high jump, then jump. |
-| Buoy | Boots | I–II | Walk on water; sneak to go under. Hold jump in water to rise fast, and get a burst of speed as you leave it. |
-| Sticky | Boots | I–II | Slide slowly down walls and jump off them, twice per level before you land. |
+| Buoy | Boots | I–II | Walk on water and lava; sneak to go under. Under water you sink instead of floating, and walk along the bottom; hold jump to rise fast. Leaving water gives a burst of speed. |
+| Sticky | Boots | I–II | Slide slowly down walls and jump off them, twice per level before you land. Walking leaves a honey trail that slows every creature that steps in it. |
 
 ### Helmets, weapons and tools
 
 | Enchantment | Item | Levels | What it does |
 |---|---|---|---|
-| Perception | Helmet | I–II | Night vision. At level II, creatures within 16 blocks glow, so you see them through walls. |
-| Veil | Helmet | I–II | Monsters notice you from 60% (level II: 35%) of the usual distance. |
-| Assimilation | Helmet | I–II | When you're hungry and haven't been hurt for 6 seconds (level II: 3), you eat on your own. It takes food from the off hand first, then the hotbar, and picks food that fills you without waste. It never eats food with harmful effects, such as rotten flesh. |
+| Perception | Helmet | I–II | Night vision, and creatures within 16 blocks (32 at level II) glow, so you see them through walls. |
+| Veil | Helmet | I–II | Monsters notice you from 60% (level II: 35%) of the usual distance. Other players can't see your name tag through walls. |
+| Assimilation | Helmet | I–II | When you're hungry and haven't been hurt for 6 seconds (level II: 3), you eat on your own. It takes food from the off hand first, then the hotbar, and picks food that fills you without waste. It never eats food with harmful effects, such as rotten flesh. Eating by hand is faster too: 60% of the usual time (level II: 40%). |
 | Berserk | Sword | I–III | The more health you're missing, the harder you hit: up to 2 extra damage per level. |
-| Frostbite | Sword | I–II | Hits freeze the target as powder snow does. A frozen kill shatters and freezes everything within 2 blocks. |
-| Beheading | Axe | I–III | A 4% chance per level that a kill drops its head (zombie, skeleton, wither skeleton, creeper, piglin). For a player, the chance is five times that. |
-| Lumberjack | Axe | I–II | Chopping a log fells the whole trunk, up to 32 logs per level, unless you sneak. |
-| Burrowing | Pickaxe, shovel | I | Mines three by three in the plane of the face you hit, unless you sneak. Only blocks the tool can mine and that aren't much harder than the one you hit. |
-| Extracting | Pickaxe | I–III | Mining an ore mines its whole vein, up to 8 blocks per level, unless you sneak. |
+| Frostbite | Sword | I–II | Hits freeze the target as powder snow does. A frozen kill is left standing as an ice statue (its drops fall as usual). You can push the statue about. Any blow shatters it, or it shatters on its own after 30 seconds, and the shards freeze everything within 3 blocks. |
+| Beheading | Axe | I–III | A blow to the head does 20% more damage per level. A 4% chance per level that a kill drops its head (zombie, skeleton, wither skeleton, creeper, piglin). For a player, the chance is five times that. |
+| Lumberjack | Axe | I–II | Chopping a log fells the whole trunk, up to 32 logs per level, unless you sneak. A shield it knocks aside stays down 2 seconds longer per level. |
+| Burrowing | Pickaxe, shovel | I | Mines three by three in the plane of the face you hit, unless you sneak. Only blocks the tool can mine and that aren't much harder than the one you hit. As a weapon, a quarter of the target's armour points are added to the blow. |
+| Extracting | Pickaxe | I–III | Mining an ore extracts its whole vein, up to 8 blocks per level, unless you sneak. The vein's ore and experience come out where you mined, and each ore turns to the rock it sat in: stone, deepslate or netherrack. |
 | Apex | Hoe | I–II | +1 damage and +0.5 reach per level. A hit from 2.5 blocks away or more is always critical. |
 
-Extra blocks broken by Lumberjack, Burrowing and Extracting are broken as if the player broke each one: they give drops and experience, wear the tool, and let other mods have their say.
+Extra blocks broken by Lumberjack and Burrowing are broken as if the player broke each one: they give drops and experience, wear the tool, and let other mods have their say.
 
 An item takes only one of this mod's enchantments: they are all in one exclusive set, `#penchancement:unique`, and so will be the ones still to come. They combine freely with vanilla enchantments, except the ones they replace.
 
@@ -51,7 +51,7 @@ Some of these enchantments do what a vanilla one does, and more. The vanilla one
 To keep one of them, override `data/penchant/tags/enchantment/disabled.json` in a datapack.
 
 There are two keys, both rebindable under Controls → Penchancement:
-- **Chestplate ability** (Strafe), Left Alt by default.
+- **Chestplate ability** (Strafe), Left Shift by default: a tap, so it doesn't get in the way of sneaking.
 - **Leggings ability** (Dash, Slide), Left Ctrl by default.
 
 The Leggings ability default is the sprint key on purpose: with Slide, holding it while running slides instead of sprinting.

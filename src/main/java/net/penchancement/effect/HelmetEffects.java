@@ -27,9 +27,11 @@ import net.penchancement.ModEnchantments;
 /**
  * The helmet enchantments.
  * <ul>
- * <li>Perception: night vision; at level II, creatures near show through walls ({@code MinecraftMixin}, client side).</li>
- * <li>Veil: monsters notice you from less far away.</li>
- * <li>Assimilation: out of a fight, you eat on your own when hungry, from the off hand first, then the hotbar.</li>
+ * <li>Perception: night vision, and creatures within 16 blocks (32 at II) show through walls ({@code MinecraftMixin}, client side).</li>
+ * <li>Veil: monsters notice you from less far away, and other players can't see your name through walls
+ * ({@code LivingEntityRendererMixin}).</li>
+ * <li>Assimilation: out of a fight, you eat on your own when hungry, from the off hand first, then the hotbar; and you eat
+ * faster.</li>
  * </ul>
  * Perception and Veil count towards their next level once every half minute a monster is near; Assimilation once a meal.
  */
@@ -43,6 +45,15 @@ public final class HelmetEffects {
     public static void register(IEventBus bus) {
         bus.addListener(PlayerTickEvent.Post.class, HelmetEffects::onTick);
         bus.addListener(LivingEvent.LivingVisibilityEvent.class, HelmetEffects::onVisibility);
+        bus.addListener(net.neoforged.neoforge.event.entity.living.LivingEntityUseItemEvent.Start.class, event -> {
+            // Assimilation: eating takes 60% of the time (level II: 40%).
+            if (event.getEntity() instanceof Player player && event.getItem().getFoodProperties(player) != null) {
+                int level = ModEnchantments.ASSIMILATION.level(player);
+                if (level > 0) {
+                    event.setDuration(Math.max(1, Math.round(event.getDuration() * (level >= 2 ? 0.4F : 0.6F))));
+                }
+            }
+        });
         bus.addListener(LivingDamageEvent.Post.class, event -> {
             if (event.getEntity() instanceof Player player) {
                 LAST_HURT.put(player, player.level().getGameTime());

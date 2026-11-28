@@ -5,12 +5,14 @@
   "compatibilityLevel": "JAVA_21",
   "mixins": [
     "LiquidBlockMixin",
-    "LivingEntityMixin"
+    "LivingEntityMixin",
+    "TridentItemMixin"
   ],
   "injectors": {
     "defaultRequire": 1
   },
   "client": [
+    "LivingEntityRendererMixin",
     "MinecraftMixin"
   ]
 }
